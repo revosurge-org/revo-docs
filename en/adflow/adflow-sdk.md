@@ -134,6 +134,24 @@ The following data attributes are supported on the `<iframe>` tag:
 | `data-adflow-responsive` | Optional | — | Set to `1` so the iframe stretches to `width: 100%` of **your** parent container. You must provide and style that wrapper (see [Responsive layout](#adflow-responsive)) |
 | `data-deal-id` | Optional | — | Preferred Deal ID |
 
+### Passback (optional) {#adflow-passback}
+
+You can configure passback for placements that use the SDK directly on your site. If the auction explicitly returns `NO_BID` for the same placement, the main request hasn't timed out, and time remains in the auction budget, the SDK makes one attempt to load the fallback content in the original `<iframe>`.
+
+Place `<template data-adflow-passback>` immediately after the corresponding slot `<iframe>` under the same parent element. Add one template per placement that needs passback. The template can contain your own ad HTML or a third-party ad tag that the provider allows for your site, ad dimensions, and iframe environment.
+
+```html
+<iframe data-adflow-ad
+    data-placement-id="your-placement-id"
+    width="300" height="250"></iframe>
+<template data-adflow-passback>
+    <img src="/images/house-banner.png"
+        width="300" height="250" alt="Fallback ad">
+</template>
+```
+
+Replace the placement ID, image path, and dimensions in the example. Test both a bid and an explicit no-bid response on the live page to verify that the primary ad and the fallback content each appear in the intended placement. If the fallback content stays blank, see [Troubleshoot passback](./no-ad-display#adflow-passback-check).
+
 ## Responsive layout {#adflow-responsive}
 
 `data-adflow-responsive="1"` only changes how the `<iframe>` is sized in the page: it fills the **width** of its parent element. AdFlow does **not** create an outer layout box for you. You are responsible for wrapping the iframe in a container (for example a `<div>`) and applying CSS for width, height, max-width, centering, and breakpoints so the slot matches your design.

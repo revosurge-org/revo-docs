@@ -134,6 +134,24 @@ Push 广告默认会弹出浏览器通知。如只想接收竞价而不弹通知
 | `data-adflow-responsive` | 可选 | — | 设为 `1` 时 iframe 在**父级容器**内横向铺满（`width: 100%`）。你必须自行提供外层容器并编写样式（见下方[响应式布局](#adflow-responsive)） |
 | `data-deal-id` | 可选 | — | Preferred Deal ID |
 
+### 备用广告源（可选） {#adflow-passback}
+
+网站直装的广告位可以配置备用广告源。SDK 在同一广告位明确返回无报价（`NO_BID`）、主请求未超时且仍在本次竞价的时间预算内时，会在原 `<iframe>` 内尝试加载一次备用内容。
+
+将 `<template data-adflow-passback>` 放在对应广告位`<iframe>` 的同一父元素下，并紧接在它后面。每个需要备用源的广告位各放一个模板。模板内可放自有广告 HTML，或放入服务商允许在当前站点、广告尺寸和 iframe 环境中使用的第三方广告 Tag。
+
+```html
+<iframe data-adflow-ad
+    data-placement-id="your-placement-id"
+    width="300" height="250"></iframe>
+<template data-adflow-passback>
+    <img src="/images/house-banner.png"
+        width="300" height="250" alt="备用广告">
+</template>
+```
+
+请替换示例中的广告位 ID、图片路径和尺寸。在实际网页上分别验证有出价和明确无报价的场景，确认主广告和备用内容都在对应的广告位展示。备用内容仍为空白时，参见[备用广告源排查](./no-ad-display#adflow-passback-check)。
+
 ## 响应式布局 {#adflow-responsive}
 
 `data-adflow-responsive="1"` 只影响 `<iframe>` 在页面里的**横向**展示：它会占满**直接父元素**的宽度。AdFlow **不会**替你生成外层布局盒子。你需要用自有元素（例如 `<div>`）包裹 iframe，并用 CSS 设置宽度、高度、`max-width`、居中、断点等，使广告位符合你的版式。

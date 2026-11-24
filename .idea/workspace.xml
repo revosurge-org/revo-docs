@@ -6,26 +6,12 @@
   <component name="ChangeListManager">
     <list default="true" id="6a829be8-3f93-471f-b6a3-64cdb759d89e" name="Changes" comment="docs(adflow): restructure integration guides and add GAM setup docs&#10;&#10;- Split the publisher integration guide into an overview and four standalone guides.&#10;- Add Prebid.js + GAM and GAM + adflow.js guides covering five ad formats.&#10;- Update the overview and collapsible sidebar across English, Simplified Chinese, and Traditional Chinese.&#10;- Use placeholders in examples and omit screenshots containing private account details.">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.vitepress/config.mts" beforeDir="false" afterPath="$PROJECT_DIR$/.vitepress/config.mts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.vitepress/theme/components/DocRedirect.vue" beforeDir="false" afterPath="$PROJECT_DIR$/.vitepress/theme/components/DocRedirect.vue" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/cn/adflow/adflow-sdk.md" beforeDir="false" afterPath="$PROJECT_DIR$/cn/adflow/adflow-sdk.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/cn/adflow/gam-adflow-sdk.md" beforeDir="false" afterPath="$PROJECT_DIR$/cn/adflow/gam-adflow-sdk.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/cn/adflow/gam-prebid.md" beforeDir="false" afterPath="$PROJECT_DIR$/cn/adflow/gam-prebid.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/cn/adflow/install-check-qa.md" beforeDir="false" afterPath="$PROJECT_DIR$/cn/adflow/install-check-qa.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/cn/adflow/installation-check-self-repairing.md" beforeDir="false" afterPath="$PROJECT_DIR$/cn/adflow/installation-check-self-repairing.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/cn/adflow/integration-guide.md" beforeDir="false" afterPath="$PROJECT_DIR$/cn/adflow/integration-guide.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/cn/adflow/s2s-integration.md" beforeDir="false" afterPath="$PROJECT_DIR$/cn/adflow/s2s-integration.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/en/adflow/gam-adflow-sdk.md" beforeDir="false" afterPath="$PROJECT_DIR$/en/adflow/gam-adflow-sdk.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/en/adflow/gam-prebid.md" beforeDir="false" afterPath="$PROJECT_DIR$/en/adflow/gam-prebid.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/en/adflow/installation-check-self-repairing.md" beforeDir="false" afterPath="$PROJECT_DIR$/en/adflow/installation-check-self-repairing.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/en/adflow/integration-guide.md" beforeDir="false" afterPath="$PROJECT_DIR$/en/adflow/integration-guide.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/en/adflow/s2s-integration.md" beforeDir="false" afterPath="$PROJECT_DIR$/en/adflow/s2s-integration.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/hk/adflow/gam-adflow-sdk.md" beforeDir="false" afterPath="$PROJECT_DIR$/hk/adflow/gam-adflow-sdk.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/hk/adflow/gam-prebid.md" beforeDir="false" afterPath="$PROJECT_DIR$/hk/adflow/gam-prebid.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/hk/adflow/installation-check-self-repairing.md" beforeDir="false" afterPath="$PROJECT_DIR$/hk/adflow/installation-check-self-repairing.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/hk/adflow/integration-guide.md" beforeDir="false" afterPath="$PROJECT_DIR$/hk/adflow/integration-guide.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/hk/adflow/s2s-integration.md" beforeDir="false" afterPath="$PROJECT_DIR$/hk/adflow/s2s-integration.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tests/adflow-code-preview.test.mjs" beforeDir="false" afterPath="$PROJECT_DIR$/tests/adflow-code-preview.test.mjs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/cn/adflow/no-ad-display.md" beforeDir="false" afterPath="$PROJECT_DIR$/cn/adflow/no-ad-display.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/en/adflow/adflow-sdk.md" beforeDir="false" afterPath="$PROJECT_DIR$/en/adflow/adflow-sdk.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/en/adflow/no-ad-display.md" beforeDir="false" afterPath="$PROJECT_DIR$/en/adflow/no-ad-display.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/hk/adflow/adflow-sdk.md" beforeDir="false" afterPath="$PROJECT_DIR$/hk/adflow/adflow-sdk.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/hk/adflow/no-ad-display.md" beforeDir="false" afterPath="$PROJECT_DIR$/hk/adflow/no-ad-display.md" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -33,7 +19,7 @@
     <option name="LAST_RESOLUTION" value="IGNORE" />
   </component>
   <component name="EmbeddingIndexingInfo">
-    <option name="cachedIndexableFilesCount" value="1794" />
+    <option name="cachedIndexableFilesCount" value="1796" />
   </component>
   <component name="Git.Settings">
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
@@ -56,23 +42,23 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.0023467908071644" />
-      <entry key="MS500" value="1.9879496947003643" />
-      <entry key="S2" value="6.156232160465358" />
-      <entry key="S5" value="10.64798986813389" />
-      <entry key="S10" value="13.587366486724942" />
-      <entry key="S30" value="16.317843196458426" />
-      <entry key="S60" value="17.1287517966617" />
-      <entry key="M2" value="17.55654220587724" />
-      <entry key="M5" value="17.835596778701042" />
-      <entry key="M10" value="18.03216017068874" />
-      <entry key="M15" value="18.186117526230834" />
-      <entry key="M30" value="18.466098315611603" />
-      <entry key="H1" value="18.689347675648555" />
-      <entry key="H2" value="18.831756095940992" />
-      <entry key="H4" value="18.912359739425106" />
-      <entry key="D1" value="18.984878001673497" />
-      <entry key="W1" value="18.99782673267565" />
+      <entry key="MS100" value="1.0" />
+      <entry key="MS500" value="1.0" />
+      <entry key="S2" value="1.0000000000235454" />
+      <entry key="S5" value="1.0000799305174506" />
+      <entry key="S10" value="1.0126911039915765" />
+      <entry key="S30" value="1.6244353742040913" />
+      <entry key="S60" value="3.778204166832424" />
+      <entry key="M2" value="9.165880285502379" />
+      <entry key="M5" value="19.681291403369002" />
+      <entry key="M10" value="26.465721495906013" />
+      <entry key="M15" value="29.398100153503858" />
+      <entry key="M30" value="32.83252574015466" />
+      <entry key="H1" value="34.80310235825409" />
+      <entry key="H2" value="35.86963408673058" />
+      <entry key="H4" value="36.426306507066236" />
+      <entry key="D1" value="36.903153076947106" />
+      <entry key="W1" value="36.986133896015076" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
@@ -94,23 +80,23 @@
       <entry key="W1" value="0.0" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.9816963278779635" />
-      <entry key="MS500" value="1.9729575788913127" />
-      <entry key="S2" value="6.139071570579666" />
-      <entry key="S5" value="10.634983363827386" />
-      <entry key="S10" value="13.578764154102814" />
-      <entry key="S30" value="16.314309434631543" />
-      <entry key="S60" value="17.126884658649224" />
-      <entry key="M2" value="17.555582054244628" />
-      <entry key="M5" value="17.83520015739246" />
-      <entry key="M10" value="18.031939194906556" />
-      <entry key="M15" value="18.18595333933113" />
-      <entry key="M30" value="18.465999347458617" />
-      <entry key="H1" value="18.6892911842325" />
-      <entry key="H2" value="18.83172558280497" />
-      <entry key="H4" value="18.912343837281444" />
-      <entry key="D1" value="18.98487525418722" />
-      <entry key="W1" value="18.997826337695845" />
+      <entry key="MS100" value="0.9592641193252643" />
+      <entry key="MS500" value="0.9917167307382933" />
+      <entry key="S2" value="0.9979227190224702" />
+      <entry key="S5" value="0.9992482687922319" />
+      <entry key="S10" value="1.012253980297768" />
+      <entry key="S30" value="1.623534898913863" />
+      <entry key="S60" value="3.7761945776886376" />
+      <entry key="M2" value="9.163464887251756" />
+      <entry key="M5" value="19.67955915627336" />
+      <entry key="M10" value="26.464640872700794" />
+      <entry key="M15" value="29.397313281779624" />
+      <entry key="M30" value="32.832087451775294" />
+      <entry key="H1" value="34.80286811518596" />
+      <entry key="H2" value="35.869512450345" />
+      <entry key="H4" value="36.426244444738614" />
+      <entry key="D1" value="36.90314254933601" />
+      <entry key="W1" value="36.9861323874129" />
     </decayedShown>
   </component>
   <component name="ProjectColorInfo">{

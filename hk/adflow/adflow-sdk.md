@@ -134,6 +134,24 @@ Push 廣告默認會彈出瀏覽器通知。如只想接收競價而不彈通知
 | `data-adflow-responsive` | 可选 | — | 設為 `1` 時 iframe 在**父級容器**內橫向鋪滿（`width: 100%`）。你必須自行提供外層容器並編寫樣式（見下方[響應式佈局](#adflow-responsive)） |
 | `data-deal-id` | 可选 | — | Preferred Deal ID |
 
+### 備援廣告來源（選用） {#adflow-passback}
+
+直接在網站安裝 SDK 的版位可設定備援廣告來源。當競價明確傳回同一版位無出價（`NO_BID`）、主要請求未逾時，且本次競價仍有剩餘時間時，SDK 會在原本的 `<iframe>` 內嘗試載入一次備援內容。
+
+將 `<template data-adflow-passback>` 緊接在對應的廣告位`<iframe>` 後方，兩者須位於同一個父元素下。每個需要備援的版位各放一個範本。範本內可放自有廣告 HTML，或放入供應商允許在目前網站、廣告尺寸和 iframe 環境中使用的第三方廣告標籤。
+
+```html
+<iframe data-adflow-ad
+    data-placement-id="your-placement-id"
+    width="300" height="250"></iframe>
+<template data-adflow-passback>
+    <img src="/images/house-banner.png"
+        width="300" height="250" alt="備援廣告">
+</template>
+```
+
+請替換範例中的版位 ID、圖片路徑和尺寸。在實際網頁上分別測試有出價和明確無出價的情況，確認主要廣告與備援內容都會在對應版位顯示。若備援內容仍為空白，請參閱[排查備援廣告來源](./no-ad-display#adflow-passback-check)。
+
 ## 響應式佈局 {#adflow-responsive}
 
 `data-adflow-responsive="1"` 只影響 `<iframe>` 在頁面裡的**橫向**展示：它會佔滿**直接父元素**的寬度。AdFlow **不會**替你生成外層佈局盒子。你需要用自有元素（例如 `<div>`）包裹 iframe，並以 CSS 設定寬度、高度、`max-width`、置中、斷點等，使廣告位符合你的版式。
