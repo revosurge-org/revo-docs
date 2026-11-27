@@ -114,7 +114,8 @@ export const hk: DefaultTheme.Config = {
             { text: '網站直接安裝 AdFlow JS Tag', link: '/hk/adflow/adflow-sdk' },
             { text: '自有 GAM + Prebid.js', link: '/hk/adflow/gam-prebid' },
             { text: '自有 GAM + AdFlow JS Tag（無 Prebid.js）', link: '/hk/adflow/gam-adflow-sdk' },
-            { text: '網站透過 Prebid.js 接入 AdFlow S2S', link: '/hk/adflow/s2s-integration' }
+            { text: '網站透過 Prebid.js 接入 AdFlow S2S', link: '/hk/adflow/s2s-integration' },
+            { text: '移動端 App 接入（Prebid Mobile SDK）', link: '/hk/adflow/prebid-mobile-sdk' }
           ]
         },
         { text: '3. 驗證接入與上線', link: '/hk/adflow/verify-and-launch' },
@@ -132,7 +133,8 @@ export const hk: DefaultTheme.Config = {
           items: [
             { text: '安裝檢查失敗', link: '/hk/adflow/install-check-qa' },
             { text: '有請求，但沒有廣告顯示', link: '/hk/adflow/no-ad-display' },
-            { text: '報表沒有資料或數字不一致', link: '/hk/adflow/report-data-issues' }
+            { text: '報表沒有資料或數字不一致', link: '/hk/adflow/report-data-issues' },
+            { text: '移動端 App 常見問答', link: '/hk/adflow/mobile-app-qa' }
           ]
         },
         {
@@ -144,7 +146,8 @@ export const hk: DefaultTheme.Config = {
             { text: 'Push 偵錯工具', link: '/hk/adflow/push-debugger' },
             { text: 'In-page Push 偵錯工具', link: '/hk/adflow/inpage-push-debugger' },
             { text: 'Native 偵錯工具', link: '/hk/adflow/native-debugger' },
-            { text: 'S2S 偵錯工具', link: '/hk/adflow/s2s-debugger' }
+            { text: 'S2S 偵錯工具', link: '/hk/adflow/s2s-debugger' },
+            { text: 'App 競價測試', link: '/hk/adflow/app-auction-debugger' }
           ]
         }
       ]

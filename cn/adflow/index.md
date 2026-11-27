@@ -11,6 +11,7 @@ pageClass: adflow-doc-page
 <a class="adflow-task" href="./choose-integration#gam"><strong>我已有 GAM</strong><span>按是否使用 Prebid.js 选择指南</span></a>
 <a class="adflow-task" href="./install-check-qa"><strong>安装检查失败</strong><span>检查目标页面、代码与真实请求</span></a>
 <a class="adflow-task" href="./billing"><strong>我要查账单</strong><span>查看每日应收与月度对账方式</span></a>
+<a class="adflow-task" href="./prebid-mobile-sdk"><strong>接入 Android 或 iOS App</strong><span>接入 Banner 或 Native，并验证竞价请求</span></a>
 </div>
 
 ## 首次上线清单

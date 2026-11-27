@@ -23,6 +23,13 @@
 </tbody>
 </table></div>
 
+## 移动端 App 接入 {#mobile-app}
+
+通过 Prebid Mobile SDK 接入 Android 或 iOS App，支持 Banner 和 Native。
+
+- [移动端 App 接入（Prebid Mobile SDK）](./prebid-mobile-sdk)
+- [App 竞价测试](./app-auction-debugger)
+
 ## 自有 GAM {#gam}
 
 <div aria-label="表格" class="adflow-table" role="region" tabindex="0"><table>

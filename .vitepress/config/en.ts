@@ -114,7 +114,8 @@ export const en: DefaultTheme.Config = {
             { text: 'Install the AdFlow JS Tag directly', link: '/en/adflow/adflow-sdk' },
             { text: 'Your own GAM + Prebid.js', link: '/en/adflow/gam-prebid' },
             { text: 'Your own GAM + AdFlow JS Tag (without Prebid.js)', link: '/en/adflow/gam-adflow-sdk' },
-            { text: 'Connect AdFlow S2S through Prebid.js', link: '/en/adflow/s2s-integration' }
+            { text: 'Connect AdFlow S2S through Prebid.js', link: '/en/adflow/s2s-integration' },
+            { text: 'Mobile App integration (Prebid Mobile SDK)', link: '/en/adflow/prebid-mobile-sdk' }
           ]
         },
         { text: '3. Verify and launch', link: '/en/adflow/verify-and-launch' },
@@ -132,7 +133,8 @@ export const en: DefaultTheme.Config = {
           items: [
             { text: 'Installation check failed', link: '/en/adflow/install-check-qa' },
             { text: 'Requests are sent but no ad appears', link: '/en/adflow/no-ad-display' },
-            { text: 'Report data is missing or mismatched', link: '/en/adflow/report-data-issues' }
+            { text: 'Report data is missing or mismatched', link: '/en/adflow/report-data-issues' },
+            { text: 'Mobile App FAQ', link: '/en/adflow/mobile-app-qa' }
           ]
         },
         {
@@ -144,7 +146,8 @@ export const en: DefaultTheme.Config = {
             { text: 'Push Debugger', link: '/en/adflow/push-debugger' },
             { text: 'In-page Push Debugger', link: '/en/adflow/inpage-push-debugger' },
             { text: 'Native Debugger', link: '/en/adflow/native-debugger' },
-            { text: 'S2S Debugger', link: '/en/adflow/s2s-debugger' }
+            { text: 'S2S Debugger', link: '/en/adflow/s2s-debugger' },
+            { text: 'App Auction Test', link: '/en/adflow/app-auction-debugger' }
           ]
         }
       ]

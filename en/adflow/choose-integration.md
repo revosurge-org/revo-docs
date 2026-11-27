@@ -13,6 +13,13 @@ Choose a guide based on whether your website already uses Google Ad Manager (GAM
 
 </div>
 
+## Mobile app integration {#mobile-app}
+
+Use the Prebid Mobile SDK to integrate Banner and Native ads in an Android or iOS app.
+
+- [Mobile App integration (Prebid Mobile SDK)](./prebid-mobile-sdk)
+- [App Auction Test](./app-auction-debugger)
+
 ## Your own GAM {#gam}
 
 <div class="adflow-table" role="region" aria-label="GAM" tabindex="0">

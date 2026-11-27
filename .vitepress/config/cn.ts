@@ -114,7 +114,8 @@ export const cn: DefaultTheme.Config = {
             { text: '网站直接安装 AdFlow JS Tag', link: '/cn/adflow/adflow-sdk' },
             { text: '自有 GAM + Prebid.js', link: '/cn/adflow/gam-prebid' },
             { text: '自有 GAM + AdFlow JS Tag（无 Prebid.js）', link: '/cn/adflow/gam-adflow-sdk' },
-            { text: '网站通过 Prebid.js 接入 AdFlow S2S', link: '/cn/adflow/s2s-integration' }
+            { text: '网站通过 Prebid.js 接入 AdFlow S2S', link: '/cn/adflow/s2s-integration' },
+            { text: '移动端 App 接入（Prebid Mobile SDK）', link: '/cn/adflow/prebid-mobile-sdk' }
           ]
         },
         { text: '3. 验证接入与上线', link: '/cn/adflow/verify-and-launch' },
@@ -132,7 +133,8 @@ export const cn: DefaultTheme.Config = {
           items: [
             { text: '安装检查失败', link: '/cn/adflow/install-check-qa' },
             { text: '有请求，但没有广告展示', link: '/cn/adflow/no-ad-display' },
-            { text: '报表没数据或数据对不上', link: '/cn/adflow/report-data-issues' }
+            { text: '报表没数据或数据对不上', link: '/cn/adflow/report-data-issues' },
+            { text: '移动端 App 常见问答', link: '/cn/adflow/mobile-app-qa' }
           ]
         },
         {
@@ -144,7 +146,8 @@ export const cn: DefaultTheme.Config = {
             { text: 'Push 调试器', link: '/cn/adflow/push-debugger' },
             { text: 'In-page Push 调试器', link: '/cn/adflow/inpage-push-debugger' },
             { text: 'Native 调试器', link: '/cn/adflow/native-debugger' },
-            { text: 'S2S 调试器', link: '/cn/adflow/s2s-debugger' }
+            { text: 'S2S 调试器', link: '/cn/adflow/s2s-debugger' },
+            { text: 'App 竞价测试', link: '/cn/adflow/app-auction-debugger' }
           ]
         }
       ]

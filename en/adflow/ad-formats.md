@@ -20,29 +20,14 @@ Direct website integration supports Banner, Native, In-page Push, Pop, and Push.
 
 </div>
 
-## Banner sizes
+## Banner sizes {#banner-sizes}
 
 Sizes are shown as width × height in pixels. Use the sizes offered when creating a placement.
 
-<div aria-label="Banner dimensions in pixels" class="adflow-banner-sizes" role="group">
-<div class="banner-size-group">
-<strong class="banner-size-label" id="banner-size-wide">Landscape</strong>
-<ul aria-labelledby="banner-size-wide" class="banner-size-values">
-<li>300×50</li><li>320×50</li><li>300×100</li><li>320×100</li><li>468×60</li><li>728×90</li><li>900×250</li><li>970×250</li><li>480×320</li>
-</ul>
-</div>
-<div class="banner-size-group">
-<strong class="banner-size-label" id="banner-size-box">Square and near-square</strong>
-<ul aria-labelledby="banner-size-box" class="banner-size-values">
-<li>200×200</li><li>250×250</li><li>300×250</li><li>320×250</li><li>336×280</li><li>300×300</li>
-</ul>
-</div>
-<div class="banner-size-group">
-<strong class="banner-size-label" id="banner-size-tall">Portrait</strong>
-<ul aria-labelledby="banner-size-tall" class="banner-size-values">
-<li>120×600</li><li>160×600</li><li>300×600</li><li>320×480</li><li>768×1024</li>
-</ul>
-</div>
-</div>
+| Orientation | Size (width × height, px) |
+| --- | --- |
+| Landscape | 300×50, 320×50, 300×100, 320×100, 468×60, 728×90, 900×250, 970×250, 480×320 |
+| Square and near-square | 200×200, 250×250, 300×250, 320×250, 336×280, 300×300 |
+| Portrait | 120×600, 160×600, 300×600, 320×480, 768×1024 |
 
 After creating the placement, open its details and verify the width and height. If the integration uses a GAM ad unit or Prebid.js placement, use the relevant guide to check the size mapping.

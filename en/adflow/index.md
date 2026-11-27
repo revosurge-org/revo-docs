@@ -11,6 +11,7 @@ This handbook is for publishers monetizing a website. To launch your first place
 <a class="adflow-task" href="./choose-integration#gam"><strong>I already use GAM</strong><span>Choose a guide based on whether you use Prebid.js</span></a>
 <a class="adflow-task" href="./install-check-qa"><strong>Installation check failed</strong><span>Review the page, code, and actual requests</span></a>
 <a class="adflow-task" href="./billing"><strong>Check billing</strong><span>Review daily receivables and monthly reconciliation</span></a>
+<a class="adflow-task" href="./prebid-mobile-sdk"><strong>Integrate an Android or iOS app</strong><span>Integrate Banner or Native and verify auction requests</span></a>
 </div>
 
 ## First launch checklist

@@ -13,6 +13,13 @@
 
 </div>
 
+## 移動端 App 接入 {#mobile-app}
+
+透過 Prebid Mobile SDK 接入 Android 或 iOS App，支援 Banner 和 Native。
+
+- [移動端 App 接入（Prebid Mobile SDK）](./prebid-mobile-sdk)
+- [App 競價測試](./app-auction-debugger)
+
 ## 自有 GAM {#gam}
 
 <div class="adflow-table" role="region" aria-label="GAM" tabindex="0">

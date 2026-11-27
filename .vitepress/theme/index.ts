@@ -9,6 +9,8 @@ import './style.css'
 import './adflow.css'
 // @ts-ignore
 import './RevoSurge_AdFlow_Docs_AdFlowOnly.css'
+// @ts-ignore
+import './adflow-mobile-sdk-layout.css'
 import HttpMethod from './components/HttpMethod.vue'
 import EventPayloadExplorer from './components/EventPayloadExplorer.vue'
 import CreativePreviews from './components/CreativePreviews.vue'

@@ -34,6 +34,10 @@
 <td><a href="./s2s-debugger">S2S 调试器</a></td>
 <td>检查 S2S 的请求与响应。</td>
 </tr>
+<tr>
+<td><a href="./app-auction-debugger">App 竞价测试</a></td>
+<td>生成 App 的 OpenRTB 请求并检查 PBS 响应。</td>
+</tr>
 </tbody>
 </table></div>
 
