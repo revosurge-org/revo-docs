@@ -30,7 +30,7 @@ export const routes = [
     },
     note: {
       banner: '没有 Prebid 出价时，按 App 自己的回退规则请求 GAM 或保留空位。',
-      native: '测试样例使用 300×250 GAM Banner 容器承载兼容素材。Native 的回退行为以你的 App 配置为准。',
+      native: '测试 App 使用 300×250 GAM Banner 容器。Native 遇到无出价、SDK 回报超时或 targeting 为空时，结束加载并保留日志，不发 GAM 请求。只收到 hb_cache_id_local 时仍须核对 PBS 中的实际 bid 和 GAM 所需键。',
     },
   },
   {
@@ -94,6 +94,45 @@ export const sdkDocs = {
 };
 
 export const examples = {
+  interstitial: {
+    android: `import org.prebid.mobile.api.exceptions.AdException
+import org.prebid.mobile.api.rendering.InterstitialAdUnit
+import org.prebid.mobile.api.rendering.listeners.InterstitialAdUnitListener
+
+val interstitial = InterstitialAdUnit(context, "your-config-id")
+interstitial.setInterstitialAdUnitListener(object : InterstitialAdUnitListener {
+    override fun onAdLoaded(adUnit: InterstitialAdUnit?) {
+        adUnit?.show()
+    }
+    override fun onAdFailed(adUnit: InterstitialAdUnit?, e: AdException?) {
+        Log.e("Prebid", "Interstitial failed: \${}e?.message}")
+    }
+    override fun onAdDisplayed(adUnit: InterstitialAdUnit?) {}
+    override fun onAdClicked(adUnit: InterstitialAdUnit?) {}
+    override fun onAdClosed(adUnit: InterstitialAdUnit?) {}
+})
+interstitial.loadAd()`,
+    ios: `import PrebidMobile
+
+class ViewController: UIViewController, InterstitialAdUnitDelegate {
+    var interstitial: InterstitialRenderingAdUnit!
+
+    func loadInterstitial() {
+        interstitial = InterstitialRenderingAdUnit(configID: "your-config-id")
+        interstitial.delegate = self
+        interstitial.loadAd()
+    }
+
+    func interstitialDidReceiveAd(_ interstitial: InterstitialRenderingAdUnit) {
+        interstitial.show(from: self)
+    }
+
+    func interstitial(_ interstitial: InterstitialRenderingAdUnit,
+                      didFailToReceiveAdWithError error: Error?) {
+        print("Interstitial failed: \\(error?.localizedDescription ?? "")")
+    }
+}`,
+  },
   gam: {
     android: `val adView = AdManagerAdView(context).apply {
     adUnitId = gamAdUnitPath
@@ -124,17 +163,33 @@ adUnit.fetchDemand(adObject: request) { [weak self] _ in
 }`,
   },
   gamPrebidNative: {
-    android: `// nativeTargeting 来自本次 Native 竞价回调。
-val request = AdManagerAdRequest.Builder().apply {
-    nativeTargeting.forEach { (key, value) ->
-        addCustomTargeting(key, value)
+    android: `// nativeRequest 是已按版位配置素材字段的 NativeAdUnit。
+nativeRequest.fetchDemand { bid ->
+    gamView.post {
+        val targeting = bid.targetingKeywords.orEmpty()
+        if (bid.resultCode != ResultCode.SUCCESS || targeting.isEmpty()) {
+            // 记录结果或缺失的 targeting，结束本次加载。
+            return@post
+        }
+        val request = AdManagerAdRequest.Builder().apply {
+            targeting.forEach { (key, value) -> addCustomTargeting(key, value) }
+        }.build()
+        gamView.loadAd(request)
     }
-}.build()
-gamView.loadAd(request)`,
-    ios: `// nativeTargeting 来自本次 Native 竞价回调。
-let request = AdManagerRequest()
-request.customTargeting = nativeTargeting
-gamView.load(request)`,
+}`,
+    ios: `// nativeRequest 是已按版位配置素材字段的 NativeRequest。
+nativeRequest.fetchDemand(completionBidInfo: { bid in
+    DispatchQueue.main.async {
+        guard bid.resultCode == .prebidDemandFetchSuccess,
+              let targeting = bid.targetingKeywords, !targeting.isEmpty else {
+            // 记录结果或缺失的 targeting，结束本次加载。
+            return
+        }
+        let request = AdManagerRequest()
+        request.customTargeting = targeting
+        gamView.load(request)
+    }
+})`,
   },
   prebidBanner: {
     android: `val bannerView = BannerView(context, configId, AdSize(width, height))
@@ -187,7 +242,7 @@ PrebidMobile.initializeSdk(
     Log.d("Prebid", "SDK initialization: " + status)
 }`,
   ios: `Prebid.shared.prebidServerAccountId = accountID
-Prebid.initializeSDK(
+try Prebid.initializeSDK(
     serverURL: "https://prebid-server.revosurge.com/openrtb2/auction"
 ) { status, error in
     if let error { print(error.localizedDescription) }

@@ -144,3 +144,5 @@
   .af-guide .af-integration { margin-top: 20px; }
   .af-guide .af-subsection { margin-top: 22px; }
 }
+
+.af-guide .af-segments button small { display: block; font-size: 0.9em; font-weight: 400; }
