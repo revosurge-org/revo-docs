@@ -4,30 +4,33 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="6a829be8-3f93-471f-b6a3-64cdb759d89e" name="Changes" comment="docs(adflow): restructure integration guides and add GAM setup docs&#10;&#10;- Split the publisher integration guide into an overview and four standalone guides.&#10;- Add Prebid.js + GAM and GAM + adflow.js guides covering five ad formats.&#10;- Update the overview and collapsible sidebar across English, Simplified Chinese, and Traditional Chinese.&#10;- Use placeholders in examples and omit screenshots containing private account details.">
-      <change afterPath="$PROJECT_DIR$/.vitepress/theme/adflow-mobile-sdk-layout.css" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.vitepress/theme/components/MobileAuctionTester.vue" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/cn/adflow/app-auction-debugger.md" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/cn/adflow/mobile-app-qa.md" afterDir="false" />
+    <list default="true" id="6a829be8-3f93-471f-b6a3-64cdb759d89e" name="Changes" comment="docs(adflow): expand Prebid Mobile SDK guides and add in-app auction debugger&#10;&#10;- Document mobile app integration, supported ad formats, and QA workflows&#10;- Add an interactive auction tester and link the new guides across all three locales&#10;&#10;- Split the publisher integration guide into an overview and four standalone guides.&#10;- Add Prebid.js + GAM and GAM + adflow.js guides covering five ad formats.&#10;- Update the overview and collapsible sidebar across English, Simplified Chinese, and Traditional Chinese.&#10;- Use placeholders in examples and omit screenshots containing private account details.">
+      <change afterPath="$PROJECT_DIR$/cn/adflow/app-guide/AdFlowMobileGuide.vue" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/cn/adflow/app-guide/content.mjs" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/cn/adflow/app-guide/guide.css" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/en/adflow/app-guide/AdFlowMobileGuide.vue" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/en/adflow/app-guide/content.mjs" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/hk/adflow/app-guide/AdFlowMobileGuide.vue" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/hk/adflow/app-guide/content.mjs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.vitepress/config/cn.ts" beforeDir="false" afterPath="$PROJECT_DIR$/.vitepress/config/cn.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.vitepress/config/en.ts" beforeDir="false" afterPath="$PROJECT_DIR$/.vitepress/config/en.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.vitepress/config/hk.ts" beforeDir="false" afterPath="$PROJECT_DIR$/.vitepress/config/hk.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.vitepress/theme/index.ts" beforeDir="false" afterPath="$PROJECT_DIR$/.vitepress/theme/index.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/cn/adflow/ad-formats.md" beforeDir="false" afterPath="$PROJECT_DIR$/cn/adflow/ad-formats.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.vitepress/theme/components/MobileAuctionTester.vue" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/cn/adflow/app-auction-debugger.md" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/cn/adflow/choose-integration.md" beforeDir="false" afterPath="$PROJECT_DIR$/cn/adflow/choose-integration.md" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/cn/adflow/debuggers.md" beforeDir="false" afterPath="$PROJECT_DIR$/cn/adflow/debuggers.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/cn/adflow/index.md" beforeDir="false" afterPath="$PROJECT_DIR$/cn/adflow/index.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/cn/adflow/mobile-app-qa.md" beforeDir="false" afterPath="$PROJECT_DIR$/cn/adflow/mobile-app-qa.md" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/cn/adflow/prebid-mobile-sdk.md" beforeDir="false" afterPath="$PROJECT_DIR$/cn/adflow/prebid-mobile-sdk.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/en/adflow/ad-formats.md" beforeDir="false" afterPath="$PROJECT_DIR$/en/adflow/ad-formats.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/en/adflow/app-auction-debugger.md" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/en/adflow/choose-integration.md" beforeDir="false" afterPath="$PROJECT_DIR$/en/adflow/choose-integration.md" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/en/adflow/debuggers.md" beforeDir="false" afterPath="$PROJECT_DIR$/en/adflow/debuggers.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/en/adflow/index.md" beforeDir="false" afterPath="$PROJECT_DIR$/en/adflow/index.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/en/adflow/mobile-app-qa.md" beforeDir="false" afterPath="$PROJECT_DIR$/en/adflow/mobile-app-qa.md" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/en/adflow/prebid-mobile-sdk.md" beforeDir="false" afterPath="$PROJECT_DIR$/en/adflow/prebid-mobile-sdk.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/hk/adflow/ad-formats.md" beforeDir="false" afterPath="$PROJECT_DIR$/hk/adflow/ad-formats.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/hk/adflow/app-auction-debugger.md" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/hk/adflow/choose-integration.md" beforeDir="false" afterPath="$PROJECT_DIR$/hk/adflow/choose-integration.md" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/hk/adflow/debuggers.md" beforeDir="false" afterPath="$PROJECT_DIR$/hk/adflow/debuggers.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/hk/adflow/index.md" beforeDir="false" afterPath="$PROJECT_DIR$/hk/adflow/index.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/hk/adflow/mobile-app-qa.md" beforeDir="false" afterPath="$PROJECT_DIR$/hk/adflow/mobile-app-qa.md" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/hk/adflow/prebid-mobile-sdk.md" beforeDir="false" afterPath="$PROJECT_DIR$/hk/adflow/prebid-mobile-sdk.md" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -36,7 +39,7 @@
     <option name="LAST_RESOLUTION" value="IGNORE" />
   </component>
   <component name="EmbeddingIndexingInfo">
-    <option name="cachedIndexableFilesCount" value="1796" />
+    <option name="cachedIndexableFilesCount" value="1824" />
   </component>
   <component name="Git.Settings">
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
@@ -53,6 +56,10 @@
     &quot;accountId&quot;: &quot;1f06714d-5c23-4a3d-8aa6-f3b67e10d221&quot;
   }
 }</component>
+  <component name="KmpPackageLockUpdaterData"><![CDATA[{
+  "jsModulesKotlinGradlePluginVersion": {},
+  "wasmModulesKotlinGradlePluginVersion": {}
+}]]></component>
   <component name="McpProjectServerCommands">
     <commands />
     <urls />
@@ -116,6 +123,9 @@
       <entry key="W1" value="36.9861323874129" />
     </decayedShown>
   </component>
+  <component name="NoctuleProjectWorkspaceSettings">
+    <option name="migratedAutodetectionSetting" value="true" />
+  </component>
   <component name="ProjectColorInfo">{
   &quot;associatedIndex&quot;: 6
 }</component>
@@ -124,37 +134,53 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.MCP Project settings loaded&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
-    &quot;com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1&quot;: &quot;true&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
-    &quot;javascript.preferred.runtime.type.id&quot;: &quot;node&quot;,
-    &quot;junie.onboarding.icon.badge.shown&quot;: &quot;true&quot;,
-    &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
-    &quot;last_opened_file_path&quot;: &quot;/Users/victor/IdeaProjects/revo-docs&quot;,
-    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
-    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
-    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
-    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
-    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
-    &quot;settings.editor.selected.configurable&quot;: &quot;preferences.lookFeel&quot;,
-    &quot;to.speed.mode.migration.done&quot;: &quot;true&quot;,
-    &quot;ts.external.directory.path&quot;: &quot;/Applications/IntelliJ IDEA.app/Contents/plugins/javascript-plugin/jsLanguageServicesImpl/external&quot;,
-    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "CidrDebugProfileConversion": "true",
+    "CidrDebugProfileConversion262": "true",
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RunOnceActivity.MCP Project settings loaded": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
+    "RunOnceActivity.cidr.known.project.marker": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "RunOnceActivity.readMode.enableVisualFormatting": "true",
+    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
+    "cidr.known.project.marker": "true",
+    "com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1": "true",
+    "git-widget-placeholder": "main",
+    "javascript.preferred.runtime.type.id": "node",
+    "junie.onboarding.icon.badge.shown": "true",
+    "kotlin-language-version-configured": "true",
+    "last_opened_file_path": "/Users/victor/IdeaProjects/revo-docs",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "settings.editor.selected.configurable": "preferences.lookFeel",
+    "to.speed.mode.migration.done": "true",
+    "ts.external.directory.path": "/Applications/IntelliJ IDEA.app/Contents/plugins/javascript-plugin/jsLanguageServicesImpl/external",
+    "vue.rearranger.settings.migration": "true"
   }
-}</component>
+}]]></component>
+  <component name="RunManager">
+    <configuration default="true" type="AppleRunConfiguration" factoryName="Application" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" PASS_PARENT_ENVS_2="true" IS_LOCATION_SIMULATION_SUPPORTED="false" IS_LOCATION_SIMULATION_ALLOWED="true" APPLICATION_LANGUAGE="IDELaunchSchemeLanguageUseSystemLanguage" APPLICATION_REGION="" DEVELOPMENT_TEAM="" MAKE_ACTIVE="TRUE" SHOULD_DEBUG_EXTENSIONS="false">
+      <embedded_app_extension_list />
+      <method v="2">
+        <option name="com.jetbrains.cidr.execution.CidrBuildBeforeRunTaskProvider$BuildBeforeRunTask" enabled="true" />
+      </method>
+    </configuration>
+  </component>
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
         <option value="bundled-jdk-30f59d01ecdd-ac68fc9d2b05-intellij.indexing.shared.core-IU-263.7307.200" />
       </set>
     </attachedChunks>
+  </component>
+  <component name="SwiftProjectSettings">
+    <option name="detectedToolchain" value="true" />
   </component>
   <component name="TaskManager">
     <task active="true" id="Default" summary="Default task">
@@ -184,6 +210,7 @@
   </component>
   <component name="VcsManagerConfiguration">
     <MESSAGE value="docs(adflow): restructure integration guides and add GAM setup docs&#10;&#10;- Split the publisher integration guide into an overview and four standalone guides.&#10;- Add Prebid.js + GAM and GAM + adflow.js guides covering five ad formats.&#10;- Update the overview and collapsible sidebar across English, Simplified Chinese, and Traditional Chinese.&#10;- Use placeholders in examples and omit screenshots containing private account details." />
-    <option name="LAST_COMMIT_MESSAGE" value="docs(adflow): restructure integration guides and add GAM setup docs&#10;&#10;- Split the publisher integration guide into an overview and four standalone guides.&#10;- Add Prebid.js + GAM and GAM + adflow.js guides covering five ad formats.&#10;- Update the overview and collapsible sidebar across English, Simplified Chinese, and Traditional Chinese.&#10;- Use placeholders in examples and omit screenshots containing private account details." />
+    <MESSAGE value="docs(adflow): expand Prebid Mobile SDK guides and add in-app auction debugger&#10;&#10;- Document mobile app integration, supported ad formats, and QA workflows&#10;- Add an interactive auction tester and link the new guides across all three locales&#10;&#10;- Split the publisher integration guide into an overview and four standalone guides.&#10;- Add Prebid.js + GAM and GAM + adflow.js guides covering five ad formats.&#10;- Update the overview and collapsible sidebar across English, Simplified Chinese, and Traditional Chinese.&#10;- Use placeholders in examples and omit screenshots containing private account details." />
+    <option name="LAST_COMMIT_MESSAGE" value="docs(adflow): expand Prebid Mobile SDK guides and add in-app auction debugger&#10;&#10;- Document mobile app integration, supported ad formats, and QA workflows&#10;- Add an interactive auction tester and link the new guides across all three locales&#10;&#10;- Split the publisher integration guide into an overview and four standalone guides.&#10;- Add Prebid.js + GAM and GAM + adflow.js guides covering five ad formats.&#10;- Update the overview and collapsible sidebar across English, Simplified Chinese, and Traditional Chinese.&#10;- Use placeholders in examples and omit screenshots containing private account details." />
   </component>
 </project>

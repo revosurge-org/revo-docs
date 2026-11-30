@@ -146,8 +146,7 @@ export const hk: DefaultTheme.Config = {
             { text: 'Push 偵錯工具', link: '/hk/adflow/push-debugger' },
             { text: 'In-page Push 偵錯工具', link: '/hk/adflow/inpage-push-debugger' },
             { text: 'Native 偵錯工具', link: '/hk/adflow/native-debugger' },
-            { text: 'S2S 偵錯工具', link: '/hk/adflow/s2s-debugger' },
-            { text: 'App 競價測試', link: '/hk/adflow/app-auction-debugger' }
+            { text: 'S2S 偵錯工具', link: '/hk/adflow/s2s-debugger' }
           ]
         }
       ]

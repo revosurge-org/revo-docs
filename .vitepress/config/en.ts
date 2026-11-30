@@ -146,8 +146,7 @@ export const en: DefaultTheme.Config = {
             { text: 'Push Debugger', link: '/en/adflow/push-debugger' },
             { text: 'In-page Push Debugger', link: '/en/adflow/inpage-push-debugger' },
             { text: 'Native Debugger', link: '/en/adflow/native-debugger' },
-            { text: 'S2S Debugger', link: '/en/adflow/s2s-debugger' },
-            { text: 'App Auction Test', link: '/en/adflow/app-auction-debugger' }
+            { text: 'S2S Debugger', link: '/en/adflow/s2s-debugger' }
           ]
         }
       ]

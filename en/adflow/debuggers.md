@@ -12,7 +12,6 @@ Choose a debugger for the ad format or integration you are testing. Have the pla
 | [In-page Push Debugger](./inpage-push-debugger) | Check how notification-style ads render within the page. |
 | [Native Debugger](./native-debugger) | Inspect Native ad content and rendering. |
 | [S2S Debugger](./s2s-debugger) | Inspect server-side auction requests and responses. |
-| [App Auction Test](./app-auction-debugger) | Generate an app OpenRTB request and inspect the PBS response. |
 
 </div>
 

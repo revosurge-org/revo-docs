@@ -12,7 +12,6 @@
 | [In-page Push 偵錯工具](./inpage-push-debugger) | 檢查頁面內通知樣式廣告的顯示。 |
 | [Native 偵錯工具](./native-debugger) | 檢查原生廣告素材和顯示。 |
 | [S2S 偵錯工具](./s2s-debugger) | 檢查伺服器端競價的請求與回應。 |
-| [App 競價測試](./app-auction-debugger) | 產生 App 的 OpenRTB 請求並檢查 PBS 回應。 |
 
 </div>
 

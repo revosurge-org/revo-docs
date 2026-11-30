@@ -146,8 +146,7 @@ export const cn: DefaultTheme.Config = {
             { text: 'Push 调试器', link: '/cn/adflow/push-debugger' },
             { text: 'In-page Push 调试器', link: '/cn/adflow/inpage-push-debugger' },
             { text: 'Native 调试器', link: '/cn/adflow/native-debugger' },
-            { text: 'S2S 调试器', link: '/cn/adflow/s2s-debugger' },
-            { text: 'App 竞价测试', link: '/cn/adflow/app-auction-debugger' }
+            { text: 'S2S 调试器', link: '/cn/adflow/s2s-debugger' }
           ]
         }
       ]
