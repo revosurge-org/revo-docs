@@ -7,14 +7,6 @@ export const routes = [
       ['發起 GAM 請求', '從 App 的廣告容器加載該廣告單元。'],
       ['核對展示與計量', '看 GAM 回傳了哪條素材。若素材調用 AdFlow，再核對 AdFlow 的請求、展示和計量。'],
     ],
-    render: {
-      banner: [['App', '通過 Google Mobile Ads SDK 請求 GAM。'], ['GAM', '按廣告單元和尺寸選出素材。'], ['App 廣告容器', '展示匹配的素材。若素材調用 AdFlow，接著核對 AdFlow 請求。']],
-      native: [['App', '通過 Google Mobile Ads SDK 請求 GAM 中的測試廣告單元。'], ['GAM', '選出能在測試容器內運行的素材。'], ['App 廣告容器', '展示兼容素材。測試容器為 300×250。']],
-    },
-    note: {
-      banner: '看到廣告後，核對回傳的素材是否來自 AdFlow。GAM 展示與 AdFlow 計量分開驗證。',
-      native: '這個測試走的是 GAM Banner 容器。使用 GMA Native 對象的 App，請和對接工程師確認對應配置。',
-    },
   },
   {
     id: 'gam-prebid', name: 'GAM + Prebid Mobile',
@@ -24,14 +16,6 @@ export const routes = [
       ['先向 PBS 請求出價', '調用 fetchDemand，將回傳的競價鍵值帶入同一次 GAM 請求。'],
       ['核對出價和展示', '依次核對 PBS 回傳、GAM 是否選中素材，以及 App 是否實際展示。'],
     ],
-    render: {
-      banner: [['App／Prebid Mobile', '用 Banner 配置調用 fetchDemand。'], ['Prebid Server', '回傳出價和競價鍵值。'], ['GAM', '接收帶鍵值的請求並選擇匹配的訂單項與素材。'], ['App 廣告容器', '加載選中的素材，核對尺寸與展示。']],
-      native: [['App／Prebid Mobile', '以單獨的 Native 配置發起請求。'], ['Prebid Server', '回傳 Native 競價及用於 GAM 的鍵值。'], ['GAM', '選擇與鍵值匹配的訂單項和兼容素材。'], ['App 廣告容器', '在測試容器中加載素材。']],
-    },
-    note: {
-      banner: '沒有 Prebid 出價時，按 App 自己的回退規則請求 GAM 或保留空位。',
-      native: '測試樣例使用 300×250 GAM Banner 容器承載兼容素材。Native 的回退行為以你的 App 配置為準。',
-    },
   },
   {
     id: 'prebid', name: '僅 Prebid Mobile',
@@ -41,14 +25,6 @@ export const routes = [
       ['發起請求', '橫幅調用 BannerView.loadAd()。原生廣告發起 Native 請求並等待素材結果。'],
       ['核對展示與計量', '橫幅看 SDK 加載結果；原生卡片核對素材、展示及曝光與點按視圖註冊。'],
     ],
-    render: {
-      banner: [['App', '將 BannerView 放到廣告位，調用 loadAd()。'], ['Prebid Server', '按 Banner 配置競價。'], ['App／BannerView', '由 SDK 渲染回傳的素材並報告加載結果。']],
-      native: [['App', '聲明 Native 素材及所需追蹤，再發起請求。'], ['Prebid Server', '回傳結構化 Native 素材。'], ['App／Prebid Mobile', '從 SDK 緩存取得素材，由 App 繪制卡片並註冊曝光和點按視圖。']],
-    },
-    note: {
-      banner: '沒有出價或素材加載失敗時，檢查 BannerView 回調和容器的回退狀態。',
-      native: '使用當前版位的 Native 素材要求。Android 與 iOS 的接口不同，下方範例分別說明。',
-    },
   },
 ];
 

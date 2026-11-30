@@ -7,14 +7,6 @@ export const routes = [
       ['Send the GAM request', 'Load the ad unit from the app’s ad container.'],
       ['Verify display and measurement', 'Check which creative GAM returned. If it calls AdFlow, verify the AdFlow request, display, and measurement.'],
     ],
-    render: {
-      banner: [['App', 'Request GAM through the Google Mobile Ads SDK.'], ['GAM', 'Select a creative for the ad unit and size.'], ['App ad container', 'Display the matching creative. If it calls AdFlow, verify the AdFlow request.']],
-      native: [['App', 'Request the GAM test ad unit through the Google Mobile Ads SDK.'], ['GAM', 'Select a creative compatible with the test container.'], ['App ad container', 'Display the compatible creative in the 300×250 test container.']],
-    },
-    note: {
-      banner: 'After the ad displays, check whether the creative came from AdFlow. Verify GAM display and AdFlow measurement separately.',
-      native: 'This test uses a GAM Banner container. If your app uses a GMA Native object, confirm its configuration with your integration contact.',
-    },
   },
   {
     id: 'gam-prebid', name: 'GAM + Prebid Mobile',
@@ -24,14 +16,6 @@ export const routes = [
       ['Request bids from PBS first', 'Call fetchDemand and pass the returned targeting into the corresponding GAM request.'],
       ['Verify the bid and display', 'Check the PBS response, the creative GAM selected, and the actual display in the app.'],
     ],
-    render: {
-      banner: [['App / Prebid Mobile', 'Call fetchDemand with the Banner configuration.'], ['Prebid Server', 'Return the bid and targeting.'], ['GAM', 'Receive the targeting and select the matching line item and creative.'], ['App ad container', 'Load the selected creative and verify its size and display.']],
-      native: [['App / Prebid Mobile', 'Send the request using a dedicated Native configuration.'], ['Prebid Server', 'Return the Native bid and GAM targeting.'], ['GAM', 'Select the matching line item and compatible creative.'], ['App ad container', 'Load the creative in the test container.']],
-    },
-    note: {
-      banner: 'For a Prebid no-bid, follow the app’s fallback rules to request GAM or leave the slot empty.',
-      native: 'The sample displays compatible creatives in a 300×250 GAM Banner container. Native fallback depends on your app configuration.',
-    },
   },
   {
     id: 'prebid', name: 'Prebid Mobile only',
@@ -41,14 +25,6 @@ export const routes = [
       ['Send the request', 'Call BannerView.loadAd() for Banner. For Native, send a Native request and wait for the assets.'],
       ['Verify display and measurement', 'For Banner, check the SDK load result. For Native, verify the assets, display, and registration of impression and click views.'],
     ],
-    render: {
-      banner: [['App', 'Add BannerView to the placement and call loadAd().'], ['Prebid Server', 'Run the auction using the Banner configuration.'], ['App / BannerView', 'The SDK renders the returned creative and reports the load result.']],
-      native: [['App', 'Declare the Native assets and tracking requirements, then send the request.'], ['Prebid Server', 'Return structured Native assets.'], ['App / Prebid Mobile', 'Retrieve the assets from the SDK cache, render the card, and register impression and click views.']],
-    },
-    note: {
-      banner: 'If there is no bid or the creative fails to load, check the BannerView callback and the container’s fallback state.',
-      native: 'Follow the Native asset requirements for the placement. The examples below show the Android and iOS APIs separately.',
-    },
   },
 ];
 

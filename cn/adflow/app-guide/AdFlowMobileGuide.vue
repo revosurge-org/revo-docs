@@ -14,9 +14,9 @@ const root = ref(null);
 const hasGam = computed(() => routeId.value !== 'prebid');
 const hasPbs = computed(() => routeId.value !== 'gam');
 const formats = computed(() => [
-  { id: 'banner', name: 'Banner', scope: hasGam.value ? 'GAM 广告容器' : 'Prebid SDK 渲染' },
-  { id: 'native', name: 'Native', scope: hasGam.value ? '300×250 GAM 测试容器' : 'App 绑定素材并注册曝光／点击' },
-  ...(hasGam.value ? [] : [{ id: 'interstitial', name: '插屏', scope: 'Prebid 通用示例' }]),
+  { id: 'banner', name: 'Banner'},
+  { id: 'native', name: 'Native'},
+  ...(hasGam.value ? [] : [{ id: 'interstitial', name: '插屏'}]),
 ]);
 const active = computed(() => routes.find(({ id }) => id === routeId.value));
 const activeFormat = computed(() => formats.value.find(({ id }) => id === format.value));
@@ -34,7 +34,6 @@ const rawCode = computed(() => {
     : routeId.value;
   return examples[key][platform.value];
 });
-const exampleLabel = computed(() => routeId.value !== 'prebid' && format.value === 'native' ? 'GAM 测试容器核心示例' : '加载广告核心示例');
 const formatLinks = {
   'pbm-interstitial': ['prebid', 'interstitial'],
   'pbm-native': ['prebid', 'native'],
@@ -132,7 +131,7 @@ onUnmounted(() => window.removeEventListener('hashchange', restoreView));
         <div class="af-control-group">
           <span id="af-format-label" class="af-control-label">广告格式</span>
           <div class="af-segments" role="group" aria-labelledby="af-format-label" @keydown="buttonsKey">
-            <button v-for="item in formats" :key="item.id" type="button" :data-format="item.id" :aria-pressed="format === item.id" @click="selectFormat(item.id)">{{ item.name }}<small v-if="item.scope">{{ item.scope }}</small></button>
+            <button v-for="item in formats" :key="item.id" type="button" :data-format="item.id" :aria-pressed="format === item.id" @click="selectFormat(item.id)">{{ item.name }}</button>
           </div>
         </div>
       </div>
@@ -162,21 +161,9 @@ onUnmounted(() => window.removeEventListener('hashchange', restoreView));
           </ol>
         </section>
 
-        <section class="af-subsection" aria-labelledby="pbm-reference-app-rendering">
-          <span v-for="id in renderLegacyAnchors" :id="id" :key="id" class="af-legacy" aria-hidden="true"></span>
-          <h3 id="pbm-reference-app-rendering" tabindex="-1">请求与渲染<a class="header-anchor" href="#pbm-reference-app-rendering" aria-label="请求与渲染的链接"></a></h3>
-          <div class="af-render-pane" :data-route="active.id" :data-format="format">
-            <ol class="af-flow af-render" aria-label="请求与渲染步骤" :class="{ 'af-three': active.render[format].length === 3 }">
-              <li v-for="[name, detail] in active.render[format]" :key="name">
-                <strong>{{ name }}</strong>
-                <span class="af-step-copy">{{ detail }}</span>
-              </li>
-            </ol>
-            <p class="af-note">{{ active.note[format] }}</p>
-          </div>
-        </section>
-
         <section class="af-subsection" aria-labelledby="pbm-reference-app-source">
+          <span id="pbm-reference-app-rendering" class="af-legacy" aria-hidden="true"></span>
+          <span v-for="id in renderLegacyAnchors" :id="id" :key="id" class="af-legacy" aria-hidden="true"></span>
           <span v-for="id in ['pbm-reference-app', 'pbm-install', 'pbm-init', 'pbm-complete-example', '原生-banner-完整示例', '完整-pbs-请求']" :id="id" :key="id" class="af-legacy" aria-hidden="true"></span>
           <h3 id="pbm-reference-app-source" tabindex="-1">安装与代码示例<a class="header-anchor" href="#pbm-reference-app-source" aria-label="安装与代码示例的链接"></a></h3>
           <div class="af-toolbar">
@@ -198,17 +185,16 @@ onUnmounted(() => window.removeEventListener('hashchange', restoreView));
               </div>
             </div>
             <div class="af-example">
-              <h4>{{ exampleLabel }}</h4>
+              <h4>加载广告代码示例</h4>
               <div class="af-example-body">
                 <p>以下片段从该平台 SDK 完成初始化、版位参数已准备好开始。<a :href="docs">{{ hasGam && format === 'native' ? 'Google 原生对象方案，需单独确认' : '查看完整官方示例' }}</a>。</p>
-                <p v-if="routeId !== 'prebid' && format === 'native'">将 GAM 容器与广告单元配置为 300×250，并关联能在该容器内展示的素材。</p>
                 <div class="af-code"><div><span>{{ platform === 'android' ? 'Kotlin' : 'Swift' }}</span><button type="button" @click="copyCode(rawCode)">复制代码</button></div><pre tabindex="0"><code>{{ rawCode.trim() }}</code></pre></div>
               </div>
             </div>
             <div class="af-example">
               <h4>使用 AdFlow 测试 App 联调</h4>
               <div class="af-example-body">
-                <p><span v-if="hasPbs">打开 <strong>Prebid · Ad test</strong> 并选择当前模式。填 PBS 地址、Account ID 和对应的 Config ID。内部测试 App 支持对接方确认后的 Placement ID 模式。</span><span v-else>打开 <strong>GAM only · Ad test</strong>，填写 GAM 广告单元路径和尺寸，点击 Load。</span><span v-if="routeId === 'gam-prebid'"> 再填匹配的 GAM 广告单元路径，点击 Load。</span><span v-if="routeId === 'prebid'"> 点击 Load 后查看 SDK 回调和实际渲染。</span><template v-if="format === 'banner'">横幅按<a :href="contentLinks.size">版位与素材尺寸</a>配置。</template></p>
+                <p><span v-if="hasPbs">打开 <strong>Prebid · Ad test</strong> 并选择当前模式。填 PBS 地址、Account ID 和对应的 Config ID。内部测试 App 支持对接方确认后的 Placement ID 模式。</span><span v-else>打开 <strong>GAM only · Ad test</strong>，填写 GAM 广告单元路径和尺寸，点击 Load。</span><span v-if="routeId === 'gam-prebid'"> 再填匹配的 GAM 广告单元路径，点击 Load。</span><span v-if="routeId === 'prebid'"> 点击 Load 后查看 SDK 回调和实际渲染。</span></p>
                 <p><template v-if="hasGam">测试 App 的 GAM 依赖封装版本为 react-native-google-mobile-ads 17.4.0。</template><template v-if="hasPbs">测试 App 两端源码锁定 Prebid Mobile 3.4.1。</template><template v-if="platform === 'android'">Android 本地模块构建记录为 API 24。向对接人获取 APK，或从测试 App 仓库运行 <code>npm ci</code> 和 <code>npm run build:android</code>，然后执行 <code>adb install -r builds/rsaftest-app.apk</code>。</template><template v-else>iOS 本地 Prebid 模块声明最低 iOS 16.4。获取模拟器归档，或运行 <code>npm ci</code> 和 <code>npm run build:ios</code>，解压后用 <code>xcrun simctl install booted &lt;App.app&gt;</code> 安装。真机需单独签名。</template></p>
                 <p>待确认正式测试包的构建号、实际原生 GMA 依赖锁定版本、App 最低系统版本及真机覆盖范围。</p>
                 <p>需要排查时，记录环境、广告位、App 包名、时间和脱敏 request ID。有 GAM 的路线也记录返回的素材或订单项。</p>

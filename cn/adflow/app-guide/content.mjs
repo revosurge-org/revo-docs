@@ -7,14 +7,6 @@ export const routes = [
       ['发起 GAM 请求', '从 App 的广告容器加载该广告单元。'],
       ['核对展示与计量', '看 GAM 返回了哪条素材。若素材调用 AdFlow，再核对 AdFlow 的请求、展示和计量。'],
     ],
-    render: {
-      banner: [['App', '通过 Google Mobile Ads SDK 请求 GAM。'], ['GAM', '按广告单元和尺寸选出素材。'], ['App 广告容器', '展示匹配的素材。若素材调用 AdFlow，接着核对 AdFlow 请求。']],
-      native: [['App', '通过 Google Mobile Ads SDK 请求 GAM 中的测试广告单元。'], ['GAM', '选出能在测试容器内运行的素材。'], ['App 广告容器', '展示兼容素材。测试容器为 300×250。']],
-    },
-    note: {
-      banner: '看到广告后，核对返回的素材是否来自 AdFlow。GAM 展示与 AdFlow 计量分开验证。',
-      native: '这个测试走的是 GAM Banner 容器。使用 GMA Native 对象的 App，请和对接工程师确认对应配置。',
-    },
   },
   {
     id: 'gam-prebid', name: 'GAM + Prebid Mobile',
@@ -24,14 +16,6 @@ export const routes = [
       ['先向 PBS 请求出价', '调用 fetchDemand，将返回的竞价键值带入同一次 GAM 请求。'],
       ['核对出价和展示', '依次核对 PBS 返回、GAM 是否选中素材，以及 App 是否实际展示。'],
     ],
-    render: {
-      banner: [['App／Prebid Mobile', '用 Banner 配置调用 fetchDemand。'], ['Prebid Server', '返回出价和竞价键值。'], ['GAM', '接收带键值的请求并选择匹配的订单项与素材。'], ['App 广告容器', '加载选中的素材，核对尺寸与展示。']],
-      native: [['App／Prebid Mobile', '以单独的 Native 配置发起请求。'], ['Prebid Server', '返回 Native 竞价及用于 GAM 的键值。'], ['GAM', '选择与键值匹配的订单项和兼容素材。'], ['App 广告容器', '在测试容器中加载素材。']],
-    },
-    note: {
-      banner: '没有 Prebid 出价时，按 App 自己的回退规则请求 GAM 或保留空位。',
-      native: '测试 App 使用 300×250 GAM Banner 容器。Native 遇到无出价、SDK 回报超时或 targeting 为空时，结束加载并保留日志，不发 GAM 请求。只收到 hb_cache_id_local 时仍须核对 PBS 中的实际 bid 和 GAM 所需键。',
-    },
   },
   {
     id: 'prebid', name: '仅 Prebid Mobile',
@@ -41,14 +25,6 @@ export const routes = [
       ['发起请求', '横幅调用 BannerView.loadAd()。原生广告发起 Native 请求并等待素材结果。'],
       ['核对展示与计量', '横幅看 SDK 加载结果；原生卡片核对素材、展示及曝光与点击视图注册。'],
     ],
-    render: {
-      banner: [['App', '将 BannerView 放到广告位，调用 loadAd()。'], ['Prebid Server', '按 Banner 配置竞价。'], ['App／BannerView', '由 SDK 渲染返回的素材并报告加载结果。']],
-      native: [['App', '声明 Native 素材及所需追踪，再发起请求。'], ['Prebid Server', '返回结构化 Native 素材。'], ['App／Prebid Mobile', '从 SDK 缓存取得素材，由 App 绘制卡片并注册曝光和点击视图。']],
-    },
-    note: {
-      banner: '没有出价或素材加载失败时，检查 BannerView 回调和容器的回退状态。',
-      native: '使用当前版位的 Native 素材要求。Android 与 iOS 的接口不同，下方示例分别说明。',
-    },
   },
 ];
 

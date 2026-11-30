@@ -28,7 +28,6 @@ const rawCode = computed(() => {
     : routeId.value;
   return examples[key][platform.value];
 });
-const exampleLabel = computed(() => routeId.value !== 'prebid' && format.value === 'native' ? 'GAM 測試容器核心範例' : '加載廣告核心範例');
 const legacyViews = {
   'pbm-render-gam-only': ['gam', 'banner'],
   'pbm-render-gam-prebid': ['gam-prebid', 'banner'],
@@ -130,21 +129,9 @@ onUnmounted(() => window.removeEventListener('hashchange', restoreView));
         </ol>
       </section>
 
-      <section class="af-subsection" aria-labelledby="pbm-reference-app-rendering">
-        <span v-for="id in renderLegacyAnchors" :id="id" :key="id" class="af-legacy" aria-hidden="true"></span>
-        <h3 id="pbm-reference-app-rendering" tabindex="-1">請求與渲染<a class="header-anchor" href="#pbm-reference-app-rendering" aria-label="請求與渲染的連結"></a></h3>
-        <div class="af-render-pane" :data-route="active.id" :data-format="format">
-          <ol class="af-flow af-render" aria-label="請求與渲染步驟" :class="{ 'af-three': active.render[format].length === 3 }">
-            <li v-for="[name, detail] in active.render[format]" :key="name">
-              <strong>{{ name }}</strong>
-              <span class="af-step-copy">{{ detail }}</span>
-            </li>
-          </ol>
-          <p class="af-note">{{ active.note[format] }}</p>
-        </div>
-      </section>
-
       <section class="af-subsection" aria-labelledby="pbm-reference-app-source">
+        <span id="pbm-reference-app-rendering" class="af-legacy" aria-hidden="true"></span>
+        <span v-for="id in renderLegacyAnchors" :id="id" :key="id" class="af-legacy" aria-hidden="true"></span>
         <span v-for="id in ['pbm-reference-app', 'pbm-install', 'pbm-init', 'pbm-complete-example', '原生-banner-完整範例', '完整-pbs-請求']" :id="id" :key="id" class="af-legacy" aria-hidden="true"></span>
         <h3 id="pbm-reference-app-source" tabindex="-1">安裝與代碼範例<a class="header-anchor" href="#pbm-reference-app-source" aria-label="安裝與代碼範例的連結"></a></h3>
         <div class="af-toolbar">
@@ -168,17 +155,16 @@ onUnmounted(() => window.removeEventListener('hashchange', restoreView));
             </div>
           </div>
           <div class="af-example">
-            <h4>{{ exampleLabel }}</h4>
+            <h4>載入廣告程式碼範例</h4>
             <div class="af-example-body">
               <p>以下片段從該平台 SDK 完成初始化、版位參數已準備好開始。<a :href="docs">查看完整官方範例</a>。</p>
-              <p v-if="routeId !== 'prebid' && format === 'native'">下方展示測試容器的加載方式。官方連結是結構化 Native 的參考，需按項目鏈路確認。</p>
               <div class="af-code"><div><span>{{ platform === 'android' ? 'Kotlin' : 'Swift' }}</span><button type="button" @click="copyCode(rawCode)">複製代碼</button></div><pre tabindex="0"><code>{{ rawCode.trim() }}</code></pre></div>
             </div>
           </div>
           <div class="af-example">
             <h4>使用 AdFlow 測試 App 聯合測試</h4>
             <div class="af-example-body">
-              <p>用當前平台的測試構建打開對應路徑。測試 App 可傳 Placement ID，正式 SDK 接入使用對接方提供的 Config ID。<template v-if="format === 'banner'">橫幅按<a :href="contentLinks.size">版位與素材尺寸</a>配置。</template></p>
+              <p>用當前平台的測試構建打開對應路徑。測試 App 可傳 Placement ID，正式 SDK 接入使用對接方提供的 Config ID。</p>
               <p>需要排查時，記錄環境、廣告位、App 包名、時間和去識別化 request ID。有 GAM 的路線也記錄回傳的素材或訂單項。</p>
             </div>
           </div>
