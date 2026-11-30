@@ -14,9 +14,6 @@ const root = ref(null);
 const formats = [
   { id: 'banner', name: 'Banner' },
   { id: 'native', name: 'Native' },
-  { id: 'pop', name: 'Pop', guidance: 'Dedicated Pop placements are pending verification on Android and iOS.' },
-  { id: 'push', name: 'Push', guidance: 'Web integration available. Native app integration is pending evaluation.' },
-  { id: 'in-page-push', name: 'In-page Push', guidance: 'Dedicated placements and dismissible in-app ad cards are pending verification on Android and iOS.' },
 ];
 const active = computed(() => routes.find(({ id }) => id === routeId.value));
 const activeFormat = computed(() => formats.find(({ id }) => id === format.value));
@@ -41,7 +38,6 @@ const legacyViews = {
   'pbm-gam': ['gam-prebid', 'banner'],
 };
 const renderLegacyAnchors = Object.keys(legacyViews);
-const guideOnlyAnchors = ['pbm-prerequisites', 'pbm-reference-app-setup', 'pbm-reference-app-rendering', 'pbm-reference-app-source', 'pbm-reference-app', 'pbm-install', 'pbm-init', 'pbm-complete-example', 'complete-native-banner-example', 'full-pbs-request'];
 
 function selectRoute(id) {
   routeId.value = id;
@@ -90,9 +86,6 @@ async function restoreView() {
     selectRoute(choice[0]);
     selectFormat(choice[1]);
     await nextTick();
-  } else if (activeFormat.value.guidance && guideOnlyAnchors.includes(fragment)) {
-    selectFormat('banner');
-    await nextTick();
   }
   if (!fragment || !root.value) return;
   const target = document.getElementById(fragment);
@@ -125,79 +118,73 @@ onUnmounted(() => window.removeEventListener('hashchange', restoreView));
           </div>
         </div>
       </div>
-      <div aria-live="polite">
-        <p v-if="activeFormat.guidance" class="af-format-guidance">{{ activeFormat.guidance }}</p>
-      </div>
+      <section class="af-subsection" aria-labelledby="pbm-reference-app-setup">
+        <span id="pbm-prerequisites" class="af-legacy" aria-hidden="true"></span>
+        <h3 id="pbm-reference-app-setup" tabindex="-1">Configuration and requests<a class="header-anchor" href="#pbm-reference-app-setup" aria-label="Link to configuration and requests"></a></h3>
+        <ol class="af-flow af-setup" aria-label="Configuration and request steps" :data-route="active.id">
+          <li v-for="([name, detail], index) in active.setup" :key="name">
+            <span class="af-step" aria-hidden="true">{{ index + 1 }}</span>
+            <strong>{{ name }}</strong>
+            <span class="af-step-copy">{{ detail }}</span>
+          </li>
+        </ol>
+      </section>
 
-      <template v-if="!activeFormat.guidance">
-        <section class="af-subsection" aria-labelledby="pbm-reference-app-setup">
-          <span id="pbm-prerequisites" class="af-legacy" aria-hidden="true"></span>
-          <h3 id="pbm-reference-app-setup" tabindex="-1">Configuration and requests<a class="header-anchor" href="#pbm-reference-app-setup" aria-label="Link to configuration and requests"></a></h3>
-          <ol class="af-flow af-setup" aria-label="Configuration and request steps" :data-route="active.id">
-            <li v-for="([name, detail], index) in active.setup" :key="name">
-              <span class="af-step" aria-hidden="true">{{ index + 1 }}</span>
+      <section class="af-subsection" aria-labelledby="pbm-reference-app-rendering">
+        <span v-for="id in renderLegacyAnchors" :id="id" :key="id" class="af-legacy" aria-hidden="true"></span>
+        <h3 id="pbm-reference-app-rendering" tabindex="-1">Requests and rendering<a class="header-anchor" href="#pbm-reference-app-rendering" aria-label="Link to requests and rendering"></a></h3>
+        <div class="af-render-pane" :data-route="active.id" :data-format="format">
+          <ol class="af-flow af-render" aria-label="Request and rendering steps" :class="{ 'af-three': active.render[format].length === 3 }">
+            <li v-for="[name, detail] in active.render[format]" :key="name">
               <strong>{{ name }}</strong>
               <span class="af-step-copy">{{ detail }}</span>
             </li>
           </ol>
-        </section>
+          <p class="af-note">{{ active.note[format] }}</p>
+        </div>
+      </section>
 
-        <section class="af-subsection" aria-labelledby="pbm-reference-app-rendering">
-          <span v-for="id in renderLegacyAnchors" :id="id" :key="id" class="af-legacy" aria-hidden="true"></span>
-          <h3 id="pbm-reference-app-rendering" tabindex="-1">Requests and rendering<a class="header-anchor" href="#pbm-reference-app-rendering" aria-label="Link to requests and rendering"></a></h3>
-          <div class="af-render-pane" :data-route="active.id" :data-format="format">
-            <ol class="af-flow af-render" aria-label="Request and rendering steps" :class="{ 'af-three': active.render[format].length === 3 }">
-              <li v-for="[name, detail] in active.render[format]" :key="name">
-                <strong>{{ name }}</strong>
-                <span class="af-step-copy">{{ detail }}</span>
-              </li>
-            </ol>
-            <p class="af-note">{{ active.note[format] }}</p>
+      <section class="af-subsection" aria-labelledby="pbm-reference-app-source">
+        <span v-for="id in ['pbm-reference-app', 'pbm-install', 'pbm-init', 'pbm-complete-example', 'complete-native-banner-example', 'full-pbs-request']" :id="id" :key="id" class="af-legacy" aria-hidden="true"></span>
+        <h3 id="pbm-reference-app-source" tabindex="-1">Setup and code examples<a class="header-anchor" href="#pbm-reference-app-source" aria-label="Link to setup and code examples"></a></h3>
+        <div class="af-toolbar">
+          <div class="af-segments af-platforms" role="group" aria-label="Select an example platform" @keydown="buttonsKey">
+            <button type="button" :aria-pressed="platform === 'android'" @click="selectPlatform('android')">Android</button>
+            <button type="button" :aria-pressed="platform === 'ios'" @click="selectPlatform('ios')">iOS</button>
           </div>
-        </section>
-
-        <section class="af-subsection" aria-labelledby="pbm-reference-app-source">
-          <span v-for="id in ['pbm-reference-app', 'pbm-install', 'pbm-init', 'pbm-complete-example', 'complete-native-banner-example', 'full-pbs-request']" :id="id" :key="id" class="af-legacy" aria-hidden="true"></span>
-          <h3 id="pbm-reference-app-source" tabindex="-1">Setup and code examples<a class="header-anchor" href="#pbm-reference-app-source" aria-label="Link to setup and code examples"></a></h3>
-          <div class="af-toolbar">
-            <div class="af-segments af-platforms" role="group" aria-label="Select an example platform" @keydown="buttonsKey">
-              <button type="button" :aria-pressed="platform === 'android'" @click="selectPlatform('android')">Android</button>
-              <button type="button" :aria-pressed="platform === 'ios'" @click="selectPlatform('ios')">iOS</button>
-            </div>
-            <span class="af-context">{{ active.name }} / {{ activeFormat.name }}</span>
-          </div>
-          <div class="af-examples">
-            <div class="af-example">
-              <h4>Installation and initialization</h4>
-              <div class="af-example-body">
-                <template v-if="routeId === 'gam'">
-                  <p>Install and initialize the Google Mobile Ads SDK with your GAM App ID. <a :href="sdkSetup">View installation instructions for this platform</a>.</p>
-                </template>
-                <template v-else>
-                  <p>Install the Prebid Mobile SDK version confirmed for your integration. <a :href="sdkSetup">Review dependencies and minimum OS versions</a>. Initialize the SDK once at app startup.</p>
-                  <div class="af-code"><div><span>{{ platform === 'android' ? 'Kotlin' : 'Swift' }}</span><button type="button" @click="copyCode(initialisation[platform])">Copy code</button></div><pre tabindex="0"><code>{{ initialisation[platform] }}</code></pre></div>
-                </template>
-              </div>
-            </div>
-            <div class="af-example">
-              <h4>{{ exampleLabel }}</h4>
-              <div class="af-example-body">
-                <p>These snippets assume the SDK is initialized and placement parameters are ready. <a :href="docs">View the complete official example</a>.</p>
-                <p v-if="routeId !== 'prebid' && format === 'native'">The example below loads the test container. Use the official structured Native example as a reference and confirm the setup for your integration.</p>
-                <div class="af-code"><div><span>{{ platform === 'android' ? 'Kotlin' : 'Swift' }}</span><button type="button" @click="copyCode(rawCode)">Copy code</button></div><pre tabindex="0"><code>{{ rawCode.trim() }}</code></pre></div>
-              </div>
-            </div>
-            <div class="af-example">
-              <h4>Verify with the AdFlow test app</h4>
-              <div class="af-example-body">
-                <p>Open the matching integration path in the platform’s test build. The test app accepts a Placement ID. Use the Config ID supplied by your integration contact in production. <template v-if="format === 'banner'">Match the <a :href="contentLinks.size">placement and creative sizes</a> for Banner.</template></p>
-                <p>When troubleshooting, record the environment, placement, app bundle, time, and redacted request ID. For GAM integrations, record the returned creative or line item as well.</p>
-              </div>
+          <span class="af-context">{{ active.name }} / {{ activeFormat.name }}</span>
+        </div>
+        <div class="af-examples">
+          <div class="af-example">
+            <h4>Installation and initialization</h4>
+            <div class="af-example-body">
+              <template v-if="routeId === 'gam'">
+                <p>Install and initialize the Google Mobile Ads SDK with your GAM App ID. <a :href="sdkSetup">View installation instructions for this platform</a>.</p>
+              </template>
+              <template v-else>
+                <p>Install the Prebid Mobile SDK version confirmed for your integration. <a :href="sdkSetup">Review dependencies and minimum OS versions</a>. Initialize the SDK once at app startup.</p>
+                <div class="af-code"><div><span>{{ platform === 'android' ? 'Kotlin' : 'Swift' }}</span><button type="button" @click="copyCode(initialisation[platform])">Copy code</button></div><pre tabindex="0"><code>{{ initialisation[platform] }}</code></pre></div>
+              </template>
             </div>
           </div>
-          <div class="af-live" aria-live="polite">{{ copyFeedback }}</div>
-        </section>
-      </template>
+          <div class="af-example">
+            <h4>{{ exampleLabel }}</h4>
+            <div class="af-example-body">
+              <p>These snippets assume the SDK is initialized and placement parameters are ready. <a :href="docs">View the complete official example</a>.</p>
+              <p v-if="routeId !== 'prebid' && format === 'native'">The example below loads the test container. Use the official structured Native example as a reference and confirm the setup for your integration.</p>
+              <div class="af-code"><div><span>{{ platform === 'android' ? 'Kotlin' : 'Swift' }}</span><button type="button" @click="copyCode(rawCode)">Copy code</button></div><pre tabindex="0"><code>{{ rawCode.trim() }}</code></pre></div>
+            </div>
+          </div>
+          <div class="af-example">
+            <h4>Verify with the AdFlow test app</h4>
+            <div class="af-example-body">
+              <p>Open the matching integration path in the platform’s test build. The test app accepts a Placement ID. Use the Config ID supplied by your integration contact in production. <template v-if="format === 'banner'">Match the <a :href="contentLinks.size">placement and creative sizes</a> for Banner.</template></p>
+              <p>When troubleshooting, record the environment, placement, app bundle, time, and redacted request ID. For GAM integrations, record the returned creative or line item as well.</p>
+            </div>
+          </div>
+        </div>
+        <div class="af-live" aria-live="polite">{{ copyFeedback }}</div>
+      </section>
     </section>
 
     <section class="af-section" aria-labelledby="pbm-testing">

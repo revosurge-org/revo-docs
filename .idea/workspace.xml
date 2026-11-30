@@ -6,6 +6,8 @@
   <component name="ChangeListManager">
     <list default="true" id="6a829be8-3f93-471f-b6a3-64cdb759d89e" name="Changes" comment="docs(adflow): expand Prebid Mobile SDK guides and add in-app auction debugger&#10;&#10;- Document mobile app integration, supported ad formats, and QA workflows&#10;- Add an interactive auction tester and link the new guides across all three locales&#10;&#10;- Split the publisher integration guide into an overview and four standalone guides.&#10;- Add Prebid.js + GAM and GAM + adflow.js guides covering five ad formats.&#10;- Update the overview and collapsible sidebar across English, Simplified Chinese, and Traditional Chinese.&#10;- Use placeholders in examples and omit screenshots containing private account details.">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/cn/adflow/app-guide/AdFlowMobileGuide.vue" beforeDir="false" afterPath="$PROJECT_DIR$/cn/adflow/app-guide/AdFlowMobileGuide.vue" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/cn/adflow/app-guide/content.mjs" beforeDir="false" afterPath="$PROJECT_DIR$/cn/adflow/app-guide/content.mjs" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -13,7 +15,7 @@
     <option name="LAST_RESOLUTION" value="IGNORE" />
   </component>
   <component name="EmbeddingIndexingInfo">
-    <option name="cachedIndexableFilesCount" value="1824" />
+    <option name="cachedIndexableFilesCount" value="1827" />
   </component>
   <component name="Git.Settings">
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />

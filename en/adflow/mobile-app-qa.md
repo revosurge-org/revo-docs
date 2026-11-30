@@ -32,10 +32,6 @@ Capture the PBS request ID, bid count, targeting, GAM result, and screenshot fro
 - Check the timeout against the integration configuration.
 - On iOS, you can still verify requests, fill, and rendering when IDFA is unavailable. Check what fields can be sent under the app’s privacy settings.
 
-## How can I tell why Push did not match a specific campaign? {#pbm-faq-push-campaign}
-
-For web Push troubleshooting, check the placement, `type=push`, Native assets, environment, and response for the same request. An empty `seatbid` shows that the request returned no bid. Use the request ID to look up bidder-side campaign matching and filter logs to identify why a particular campaign was excluded.
-
 ---
 
 For technical support, please contact the Revosurge technical team.

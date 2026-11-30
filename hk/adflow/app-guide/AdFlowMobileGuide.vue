@@ -14,9 +14,6 @@ const root = ref(null);
 const formats = [
   { id: 'banner', name: 'Banner' },
   { id: 'native', name: 'Native' },
-  { id: 'pop', name: 'Pop', guidance: 'Android／iOS 待驗證獨立 Pop 版位。' },
-  { id: 'push', name: 'Push', guidance: '網頁接入，原生 App 待評估。' },
-  { id: 'in-page-push', name: 'In-page Push', guidance: 'Android／iOS 待驗證獨立版位和 App 內可關閉的廣告卡片。' },
 ];
 const active = computed(() => routes.find(({ id }) => id === routeId.value));
 const activeFormat = computed(() => formats.find(({ id }) => id === format.value));
@@ -41,7 +38,6 @@ const legacyViews = {
   'pbm-gam': ['gam-prebid', 'banner'],
 };
 const renderLegacyAnchors = Object.keys(legacyViews);
-const guideOnlyAnchors = ['pbm-prerequisites', 'pbm-reference-app-setup', 'pbm-reference-app-rendering', 'pbm-reference-app-source', 'pbm-reference-app', 'pbm-install', 'pbm-init', 'pbm-complete-example', '原生-banner-完整範例', '完整-pbs-請求'];
 
 function selectRoute(id) {
   routeId.value = id;
@@ -90,9 +86,6 @@ async function restoreView() {
     selectRoute(choice[0]);
     selectFormat(choice[1]);
     await nextTick();
-  } else if (activeFormat.value.guidance && guideOnlyAnchors.includes(fragment)) {
-    selectFormat('banner');
-    await nextTick();
   }
   if (!fragment || !root.value) return;
   const target = document.getElementById(fragment);
@@ -125,79 +118,73 @@ onUnmounted(() => window.removeEventListener('hashchange', restoreView));
           </div>
         </div>
       </div>
-      <div aria-live="polite">
-        <p v-if="activeFormat.guidance" class="af-format-guidance">{{ activeFormat.guidance }}</p>
-      </div>
+      <section class="af-subsection" aria-labelledby="pbm-reference-app-setup">
+        <span id="pbm-prerequisites" class="af-legacy" aria-hidden="true"></span>
+        <h3 id="pbm-reference-app-setup" tabindex="-1">配置與發起請求<a class="header-anchor" href="#pbm-reference-app-setup" aria-label="配置與發起請求的連結"></a></h3>
+        <ol class="af-flow af-setup" aria-label="配置與發起請求步驟" :data-route="active.id">
+          <li v-for="([name, detail], index) in active.setup" :key="name">
+            <span class="af-step" aria-hidden="true">{{ index + 1 }}</span>
+            <strong>{{ name }}</strong>
+            <span class="af-step-copy">{{ detail }}</span>
+          </li>
+        </ol>
+      </section>
 
-      <template v-if="!activeFormat.guidance">
-        <section class="af-subsection" aria-labelledby="pbm-reference-app-setup">
-          <span id="pbm-prerequisites" class="af-legacy" aria-hidden="true"></span>
-          <h3 id="pbm-reference-app-setup" tabindex="-1">配置與發起請求<a class="header-anchor" href="#pbm-reference-app-setup" aria-label="配置與發起請求的連結"></a></h3>
-          <ol class="af-flow af-setup" aria-label="配置與發起請求步驟" :data-route="active.id">
-            <li v-for="([name, detail], index) in active.setup" :key="name">
-              <span class="af-step" aria-hidden="true">{{ index + 1 }}</span>
+      <section class="af-subsection" aria-labelledby="pbm-reference-app-rendering">
+        <span v-for="id in renderLegacyAnchors" :id="id" :key="id" class="af-legacy" aria-hidden="true"></span>
+        <h3 id="pbm-reference-app-rendering" tabindex="-1">請求與渲染<a class="header-anchor" href="#pbm-reference-app-rendering" aria-label="請求與渲染的連結"></a></h3>
+        <div class="af-render-pane" :data-route="active.id" :data-format="format">
+          <ol class="af-flow af-render" aria-label="請求與渲染步驟" :class="{ 'af-three': active.render[format].length === 3 }">
+            <li v-for="[name, detail] in active.render[format]" :key="name">
               <strong>{{ name }}</strong>
               <span class="af-step-copy">{{ detail }}</span>
             </li>
           </ol>
-        </section>
+          <p class="af-note">{{ active.note[format] }}</p>
+        </div>
+      </section>
 
-        <section class="af-subsection" aria-labelledby="pbm-reference-app-rendering">
-          <span v-for="id in renderLegacyAnchors" :id="id" :key="id" class="af-legacy" aria-hidden="true"></span>
-          <h3 id="pbm-reference-app-rendering" tabindex="-1">請求與渲染<a class="header-anchor" href="#pbm-reference-app-rendering" aria-label="請求與渲染的連結"></a></h3>
-          <div class="af-render-pane" :data-route="active.id" :data-format="format">
-            <ol class="af-flow af-render" aria-label="請求與渲染步驟" :class="{ 'af-three': active.render[format].length === 3 }">
-              <li v-for="[name, detail] in active.render[format]" :key="name">
-                <strong>{{ name }}</strong>
-                <span class="af-step-copy">{{ detail }}</span>
-              </li>
-            </ol>
-            <p class="af-note">{{ active.note[format] }}</p>
+      <section class="af-subsection" aria-labelledby="pbm-reference-app-source">
+        <span v-for="id in ['pbm-reference-app', 'pbm-install', 'pbm-init', 'pbm-complete-example', '原生-banner-完整範例', '完整-pbs-請求']" :id="id" :key="id" class="af-legacy" aria-hidden="true"></span>
+        <h3 id="pbm-reference-app-source" tabindex="-1">安裝與代碼範例<a class="header-anchor" href="#pbm-reference-app-source" aria-label="安裝與代碼範例的連結"></a></h3>
+        <div class="af-toolbar">
+          <div class="af-segments af-platforms" role="group" aria-label="選擇範例平台" @keydown="buttonsKey">
+            <button type="button" :aria-pressed="platform === 'android'" @click="selectPlatform('android')">Android</button>
+            <button type="button" :aria-pressed="platform === 'ios'" @click="selectPlatform('ios')">iOS</button>
           </div>
-        </section>
-
-        <section class="af-subsection" aria-labelledby="pbm-reference-app-source">
-          <span v-for="id in ['pbm-reference-app', 'pbm-install', 'pbm-init', 'pbm-complete-example', '原生-banner-完整範例', '完整-pbs-請求']" :id="id" :key="id" class="af-legacy" aria-hidden="true"></span>
-          <h3 id="pbm-reference-app-source" tabindex="-1">安裝與代碼範例<a class="header-anchor" href="#pbm-reference-app-source" aria-label="安裝與代碼範例的連結"></a></h3>
-          <div class="af-toolbar">
-            <div class="af-segments af-platforms" role="group" aria-label="選擇範例平台" @keydown="buttonsKey">
-              <button type="button" :aria-pressed="platform === 'android'" @click="selectPlatform('android')">Android</button>
-              <button type="button" :aria-pressed="platform === 'ios'" @click="selectPlatform('ios')">iOS</button>
-            </div>
-            <span class="af-context">{{ active.name }} / {{ activeFormat.name }}</span>
-          </div>
-          <div class="af-examples">
-            <div class="af-example">
-              <h4>安裝與初始化</h4>
-              <div class="af-example-body">
-                <template v-if="routeId === 'gam'">
-                  <p>使用你的 GAM App ID 安裝並初始化 Google Mobile Ads SDK。<a :href="sdkSetup">打開該平台的安裝範例</a>。</p>
-                </template>
-                <template v-else>
-                  <p>用對接時確認的 Prebid Mobile SDK 版本安裝。<a :href="sdkSetup">查看依賴與最低系統版本</a>。在 App 啓動時初始化一次。</p>
-                  <div class="af-code"><div><span>{{ platform === 'android' ? 'Kotlin' : 'Swift' }}</span><button type="button" @click="copyCode(initialisation[platform])">複製代碼</button></div><pre tabindex="0"><code>{{ initialisation[platform] }}</code></pre></div>
-                </template>
-              </div>
-            </div>
-            <div class="af-example">
-              <h4>{{ exampleLabel }}</h4>
-              <div class="af-example-body">
-                <p>以下片段從該平台 SDK 完成初始化、版位參數已準備好開始。<a :href="docs">查看完整官方範例</a>。</p>
-                <p v-if="routeId !== 'prebid' && format === 'native'">下方展示測試容器的加載方式。官方連結是結構化 Native 的參考，需按項目鏈路確認。</p>
-                <div class="af-code"><div><span>{{ platform === 'android' ? 'Kotlin' : 'Swift' }}</span><button type="button" @click="copyCode(rawCode)">複製代碼</button></div><pre tabindex="0"><code>{{ rawCode.trim() }}</code></pre></div>
-              </div>
-            </div>
-            <div class="af-example">
-              <h4>使用 AdFlow 測試 App 聯合測試</h4>
-              <div class="af-example-body">
-                <p>用當前平台的測試構建打開對應路徑。測試 App 可傳 Placement ID，正式 SDK 接入使用對接方提供的 Config ID。<template v-if="format === 'banner'">橫幅按<a :href="contentLinks.size">版位與素材尺寸</a>配置。</template></p>
-                <p>需要排查時，記錄環境、廣告位、App 包名、時間和去識別化 request ID。有 GAM 的路線也記錄回傳的素材或訂單項。</p>
-              </div>
+          <span class="af-context">{{ active.name }} / {{ activeFormat.name }}</span>
+        </div>
+        <div class="af-examples">
+          <div class="af-example">
+            <h4>安裝與初始化</h4>
+            <div class="af-example-body">
+              <template v-if="routeId === 'gam'">
+                <p>使用你的 GAM App ID 安裝並初始化 Google Mobile Ads SDK。<a :href="sdkSetup">打開該平台的安裝範例</a>。</p>
+              </template>
+              <template v-else>
+                <p>用對接時確認的 Prebid Mobile SDK 版本安裝。<a :href="sdkSetup">查看依賴與最低系統版本</a>。在 App 啓動時初始化一次。</p>
+                <div class="af-code"><div><span>{{ platform === 'android' ? 'Kotlin' : 'Swift' }}</span><button type="button" @click="copyCode(initialisation[platform])">複製代碼</button></div><pre tabindex="0"><code>{{ initialisation[platform] }}</code></pre></div>
+              </template>
             </div>
           </div>
-          <div class="af-live" aria-live="polite">{{ copyFeedback }}</div>
-        </section>
-      </template>
+          <div class="af-example">
+            <h4>{{ exampleLabel }}</h4>
+            <div class="af-example-body">
+              <p>以下片段從該平台 SDK 完成初始化、版位參數已準備好開始。<a :href="docs">查看完整官方範例</a>。</p>
+              <p v-if="routeId !== 'prebid' && format === 'native'">下方展示測試容器的加載方式。官方連結是結構化 Native 的參考，需按項目鏈路確認。</p>
+              <div class="af-code"><div><span>{{ platform === 'android' ? 'Kotlin' : 'Swift' }}</span><button type="button" @click="copyCode(rawCode)">複製代碼</button></div><pre tabindex="0"><code>{{ rawCode.trim() }}</code></pre></div>
+            </div>
+          </div>
+          <div class="af-example">
+            <h4>使用 AdFlow 測試 App 聯合測試</h4>
+            <div class="af-example-body">
+              <p>用當前平台的測試構建打開對應路徑。測試 App 可傳 Placement ID，正式 SDK 接入使用對接方提供的 Config ID。<template v-if="format === 'banner'">橫幅按<a :href="contentLinks.size">版位與素材尺寸</a>配置。</template></p>
+              <p>需要排查時，記錄環境、廣告位、App 包名、時間和去識別化 request ID。有 GAM 的路線也記錄回傳的素材或訂單項。</p>
+            </div>
+          </div>
+        </div>
+        <div class="af-live" aria-live="polite">{{ copyFeedback }}</div>
+      </section>
     </section>
 
     <section class="af-section" aria-labelledby="pbm-testing">

@@ -11,21 +11,12 @@ const platform = ref('android');
 const copyFeedback = ref('');
 const root = ref(null);
 
-const pendingFormats = [
-  { id: 'pop', name: 'Pop', guidance: 'Android／iOS 待验证独立 Pop 版位。',
-    checks: ['确认两端是否有独立的 App Pop 版位，以及适用的接入方式。', '确认用户触发条件、展示位置、关闭方式及落地页跳转。', '拿到测试构建后核对展示、曝光、点击及无填充行为。'] },
-  { id: 'push', name: 'Push', guidance: '原生 App 待评估。',
-    checks: ['确认 Android／iOS 平台政策及用户授权要求。', '评估原生投递方式及是否存在对应 App 版位。', '通过评估后再定义投递、展示、点击和失败验收。'] },
-  { id: 'in-page-push', name: 'In-page Push', guidance: 'Android／iOS 待验证独立版位和 App 内可关闭的广告卡片。',
-    checks: ['分别确认 Android／iOS 的独立版位、接入路线和素材字段。', '验证 App 内卡片的渲染、关闭、落地页及无填充行为。', '对照实际卡片展示核对曝光和点击回调。'] },
-];
 const hasGam = computed(() => routeId.value !== 'prebid');
 const hasPbs = computed(() => routeId.value !== 'gam');
 const formats = computed(() => [
   { id: 'banner', name: 'Banner', scope: hasGam.value ? 'GAM 广告容器' : 'Prebid SDK 渲染' },
   { id: 'native', name: 'Native', scope: hasGam.value ? '300×250 GAM 测试容器' : 'App 绑定素材并注册曝光／点击' },
   ...(hasGam.value ? [] : [{ id: 'interstitial', name: '插屏', scope: 'Prebid 通用示例' }]),
-  ...pendingFormats,
 ]);
 const active = computed(() => routes.find(({ id }) => id === routeId.value));
 const activeFormat = computed(() => formats.value.find(({ id }) => id === format.value));
@@ -47,11 +38,6 @@ const exampleLabel = computed(() => routeId.value !== 'prebid' && format.value =
 const formatLinks = {
   'pbm-interstitial': ['prebid', 'interstitial'],
   'pbm-native': ['prebid', 'native'],
-  'pbm-web-formats': ['prebid', 'pop'],
-  'pbm-pop': ['prebid', 'pop'],
-  'pbm-push': ['prebid', 'push'],
-  'pbm-in-page-push': ['prebid', 'in-page-push'],
-  'pbm-inpage-push': ['prebid', 'in-page-push'],
 };
 const legacyViews = {
   'pbm-render-gam-only': ['gam', 'banner'],
@@ -113,7 +99,7 @@ async function restoreView() {
     selectRoute(choice[0]);
     selectFormat(choice[1]);
     await nextTick();
-  } else if ((activeFormat.value.guidance || format.value === 'interstitial') && guideOnlyAnchors.includes(fragment)) {
+  } else if (format.value === 'interstitial' && guideOnlyAnchors.includes(fragment)) {
     selectFormat('banner');
     await nextTick();
   }
@@ -150,18 +136,7 @@ onUnmounted(() => window.removeEventListener('hashchange', restoreView));
           </div>
         </div>
       </div>
-      <section v-if="activeFormat.guidance" class="af-subsection" aria-labelledby="af-pending-format">
-        <h3 id="af-pending-format">{{ activeFormat.name }} · App 核验步骤</h3>
-        <p class="af-format-guidance" role="status">{{ activeFormat.guidance }}</p>
-        <ol class="af-flow af-render af-three">
-          <li v-for="(check, index) in activeFormat.checks" :key="check">
-            <strong>{{ ['版位与配置', '请求与展示', '测试与取证'][index] }}</strong>
-            <span class="af-step-copy">{{ check }}</span>
-          </li>
-        </ol>
-      </section>
-
-      <section v-else-if="format === 'interstitial'" class="af-subsection" aria-labelledby="pbm-interstitial">
+      <section v-if="format === 'interstitial'" class="af-subsection" aria-labelledby="pbm-interstitial">
         <h3 id="pbm-interstitial" tabindex="-1">插屏（Prebid 通用示例）</h3>
         <p>接入前请向 RevoSurge 确认是否有适用于目标平台的 AdFlow 插屏版位和 Config ID。先加载插屏，收到加载成功回调后再展示。Android／iOS 真机支持范围待确认。</p>
         <div class="af-toolbar">

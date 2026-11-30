@@ -30,8 +30,4 @@ title: 行動裝置 App 常見問答
 - 排查超時設置。原生 App 的時限以實際聯合測試配置為準。
 - iOS 無法取得 IDFA 時，仍可驗證請求、回填及渲染。按 App 的隱私設置核對可傳送的字段。
 
-## 怎樣判斷 Push 沒有匹配到指定活動？ {#pbm-faq-push-campaign}
-
-網頁 Push 調試時，在同一請求內先核對 Placement、`type=push`、Native 資產、環境和響應。空 `seatbid` 只能說明這次沒有回傳出價。要確認某個活動在哪個條件被篩掉，需要用 request ID 在競價側查詢活動匹配與過濾記錄。
-
 如需技術支持，請聯繫 Revosurge 技術團隊。
