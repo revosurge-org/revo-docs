@@ -126,7 +126,7 @@ onUnmounted(() => window.removeEventListener('hashchange', restoreView));
         </div>
       </div>
       <div aria-live="polite">
-        <p v-if="activeFormat.guidance" class="af-format-guidance">{{ activeFormat.guidance }} <a href="#pbm-web-formats">查看网页接入</a>。</p>
+        <p v-if="activeFormat.guidance" class="af-format-guidance">{{ activeFormat.guidance }}</p>
       </div>
 
       <template v-if="!activeFormat.guidance">
