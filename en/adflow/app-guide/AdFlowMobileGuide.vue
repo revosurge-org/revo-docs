@@ -132,7 +132,7 @@ onUnmounted(() => window.removeEventListener('hashchange', restoreView));
       <section class="af-subsection" aria-labelledby="pbm-reference-app-source">
         <span id="pbm-reference-app-rendering" class="af-legacy" aria-hidden="true"></span>
         <span v-for="id in renderLegacyAnchors" :id="id" :key="id" class="af-legacy" aria-hidden="true"></span>
-        <span v-for="id in ['pbm-reference-app', 'pbm-install', 'pbm-init', 'pbm-complete-example', 'complete-native-banner-example', 'full-pbs-request']" :id="id" :key="id" class="af-legacy" aria-hidden="true"></span>
+        <span v-for="id in ['pbm-reference-app', 'pbm-install', 'pbm-init']" :id="id" :key="id" class="af-legacy" aria-hidden="true"></span>
         <h3 id="pbm-reference-app-source" tabindex="-1">Setup and code examples<a class="header-anchor" href="#pbm-reference-app-source" aria-label="Link to setup and code examples"></a></h3>
         <div class="af-toolbar">
           <div class="af-segments af-platforms" role="group" aria-label="Select an example platform" @keydown="buttonsKey">

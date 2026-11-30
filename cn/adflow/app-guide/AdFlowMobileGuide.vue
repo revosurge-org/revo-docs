@@ -47,7 +47,7 @@ const legacyViews = {
   'pbm-gam': ['gam-prebid', 'banner'],
 };
 const renderLegacyAnchors = Object.keys(legacyViews);
-const guideOnlyAnchors = ['pbm-prerequisites', 'pbm-reference-app-setup', 'pbm-reference-app-rendering', 'pbm-reference-app-source', 'pbm-reference-app', 'pbm-install', 'pbm-init', 'pbm-complete-example', '原生-banner-完整示例', '完整-pbs-请求'];
+const guideOnlyAnchors = ['pbm-prerequisites', 'pbm-reference-app-setup', 'pbm-reference-app-rendering', 'pbm-reference-app-source', 'pbm-reference-app', 'pbm-install', 'pbm-init'];
 
 function selectRoute(id) {
   routeId.value = id;
@@ -164,7 +164,7 @@ onUnmounted(() => window.removeEventListener('hashchange', restoreView));
         <section class="af-subsection" aria-labelledby="pbm-reference-app-source">
           <span id="pbm-reference-app-rendering" class="af-legacy" aria-hidden="true"></span>
           <span v-for="id in renderLegacyAnchors" :id="id" :key="id" class="af-legacy" aria-hidden="true"></span>
-          <span v-for="id in ['pbm-reference-app', 'pbm-install', 'pbm-init', 'pbm-complete-example', '原生-banner-完整示例', '完整-pbs-请求']" :id="id" :key="id" class="af-legacy" aria-hidden="true"></span>
+          <span v-for="id in ['pbm-reference-app', 'pbm-install', 'pbm-init']" :id="id" :key="id" class="af-legacy" aria-hidden="true"></span>
           <h3 id="pbm-reference-app-source" tabindex="-1">安装与代码示例<a class="header-anchor" href="#pbm-reference-app-source" aria-label="安装与代码示例的链接"></a></h3>
           <div class="af-toolbar">
             <div class="af-segments af-platforms" role="group" aria-label="选择示例平台" @keydown="buttonsKey">
