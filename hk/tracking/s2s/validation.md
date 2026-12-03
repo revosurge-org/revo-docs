@@ -31,7 +31,7 @@ description: S2S 整合在投放廣告系列前必須通過的規則、每條規
 | `S2S-R-11` | dry run 沒有報告任何拼錯的欄位，也沒有 `violations` | **選填**欄位上一個差一點就對的名稱（`context.payment_metod`）會被靜默丟棄。請求照樣回傳成功，所以看起來一切正常。 |
 | `S2S-R-12` | 正式流量回傳 `202`，而不是 `200` | 回傳 `200` 表示事件沒有進入正式環境。`X-Ingest-Mode: dryrun` 表示什麼都沒有被儲存；`X-Ingest-Mode: test` 表示每條事件都只被存成了測試事件，任何報表、歸因或出價都看不到。 |
 | `S2S-R-13` | 電郵和電話號碼以雜湊形式傳送，絕不傳送明文 | 被拒絕，回傳 `rule: "pii_format"`；而且只要傳送過明文 PII，就是你要承擔的合規問題。 |
-| `S2S-R-14` | 你的產品已**啟用 iGaming 預設集** | `422 EVENT_DISABLED`。在 RevoSurge 啟用之前，所有 iGaming 事件 — 包括 `deposit` — 都會被拒絕。這不是你能在程式碼裡修復的。 |
+| `S2S-R-14` | 產品的市場類別與所發送的行業事件相符 | `422 EVENT_DISABLED`。檢查該事件在產品的有效目錄中是否可用。 |
 | `S2S-R-15` | 每個事件都帶有**該事件**要求的 context 欄位 | `400 VALIDATION_ERROR`，`rule: "required"`。`deposit` 需要 `context.transaction_id`、`context.amount` 和 `context.currency` — 三個都要，每筆充值都要。 |
 | `S2S-R-16` | 只要你拿得到，伺服器事件上就傳 `identity.click_id` | 歸因只能退回到單靠用戶 ID 拼接。首個工作階段內的轉換 — 新廣告系列恰恰靠它們來評判 — 最容易被漏掉。 |
 | `S2S-R-17` | 如果你有**既有玩家**，上線前已回填歷史充值，或已約定截止點 | FTD 是我們看到的最早一筆充值。每個既有玩家的下一筆充值都會被算作首存，虛高第一週的 FTD，並誤導任何以它為出價目標的廣告系列。 |
@@ -90,7 +90,7 @@ Manage Product → 你的產品 → **S2S** 卡片。金鑰只以遮罩形式顯
 
 **修復：** 把你穩定的帳戶 ID 放進 `identity.client_user_id`。對於確實發生在登入之前的事件，改為傳送 `identity.anonymous_id` — identity 至少要帶其中之一。
 
-對於 `app_install`、`app_open` 和 `app_uninstall`，這項要求會**放寬** — 該欄位從必填變為建議填寫，而不是預設就可以不傳。
+對於 `app_install` 和 `app_open`，缺少 `client_user_id` 時必須提供穩定的 `anonymous_id`。這種情況下，`app_install` 還要求提供 `click_id`。
 
 ### `S2S-R-08` — 各接入方式的用戶 ID 不一致 {#s2s-r-08-—-user-id-does-not-match-across-methods}
 
@@ -102,7 +102,7 @@ Manage Product → 你的產品 → **S2S** 卡片。金鑰只以遮罩形式顯
 
 **修復：** 在 `context.ip_address` 中放**終端用戶**的 IP，而不是你伺服器的 IP。如果位於代理或 CDN 之後，從 forwarded-for 標頭中讀取。
 
-對 `app_install` 和 `bet` 放寬為建議填寫。`bet` 之所以放寬，是因為伺服器端下注可能確實沒有終端用戶 IP — 這是後備方案，不是可以省略它的許可。
+對於 `app_install`、`bet` 和 `lottery_ticket_settled`，`context.ip_address` 為建議欄位。有終端用戶 IP 時應提供實際值。
 
 ### `S2S-R-10` — 兩個基礎事件沒有都上線 {#s2s-r-10-—-basic-events-not-both-live}
 
@@ -134,7 +134,7 @@ Manage Product → 你的產品 → **S2S** 卡片。金鑰只以遮罩形式顯
 
 ### `S2S-R-14` — 你的產品未啟用 iGaming 事件 {#s2s-r-14-—-igaming-events-disabled-for-your-product}
 
-**修復：** 檢查產品的市場類別及有效事件目錄。`deposit` 等行業事件使用該產品適用的定義。若設定正確但事件仍無法使用，請把產品和錯誤資訊交給客戶經理。
+**修復：** 檢查產品的市場類別及有效事件目錄。Standard 適用於所有產品，`deposit` 使用[標準資金事件](/hk/tracking/events/events-standard#financial)的定義。若設定正確但事件仍無法使用，請把產品和錯誤資訊交給客戶經理。
 
 ### `S2S-R-15` — 缺少各事件的必填欄位 {#s2s-r-15-—-missing-per-event-required-fields}
 
@@ -142,12 +142,14 @@ Manage Product → 你的產品 → **S2S** 卡片。金鑰只以遮罩形式顯
 
 | 事件 | 必填的 context 欄位 |
 | --- | --- |
-| `deposit` | `context.transaction_id` · `context.amount` · `context.currency` |
-| `deposit_initiated` | `context.transaction_id` |
-| `deposit_failed` | `context.transaction_id` |
-| `withdraw` | `context.transaction_id` · `context.amount` · `context.currency` |
+| `deposit` · `deposit_initiated` · `withdraw` | `context.transaction_id` · `context.amount` · `context.currency` |
+| `deposit_failed` | `context.transaction_id` · `context.amount` · `context.currency` · `context.failure_reason` |
+| `withdraw_rejected` | `context.transaction_id` · `context.amount` · `context.currency` · `context.rejection_reason` |
 | `bet` | `context.transaction_id` |
-| `app_install` · `app_open` · `app_uninstall` | `context.platform`（`ios` / `android` / `web`） |
+| `lottery_ticket_settled` | `context.transaction_id` · `context.amount` · `context.currency` · `context.result_amount` · `context.lottery_name` |
+| `app_open` | `context.platform`（`ios` / `android` / `web`） |
+| `email_verified` | `context.email_hash` |
+| `phone_verified` | `context.phone_hash` |
 
 在 `deposit` 上，`context.amount` 和 `context.currency` **不是選填的**。缺少它們的充值會被拒絕，回傳 `400 VALIDATION_ERROR`、`rule: "required"` — 它不會以一筆缺了金額、但仍可計數的充值到達。
 

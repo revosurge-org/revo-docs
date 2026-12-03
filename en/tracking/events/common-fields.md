@@ -23,7 +23,7 @@ These are shared event meanings and requirements. Send nested JSON through S2S o
 
 ## Identity
 
-Use the same stable account ID across sources. Preserve a genuine anonymous ID where appropriate before signup. At least one user/anonymous identity is needed; a click ID alone is insufficient. Follow stronger event-level requirements: `bonus_claimed` and `withdraw_rejected` require account identity in the updated iGaming definitions.
+Use the same stable account ID across sources. Preserve a genuine anonymous ID where appropriate before signup. The envelope requires a user or anonymous identity even when a click ID is present. The `bonus_claimed`, `withdraw_rejected` and `lottery_ticket_settled` events require account identity.
 
 An affiliate platform's click ID and the RevoSurge click ID are different identifiers. Return the original RevoSurge value in `identity.click_id`.
 
@@ -39,17 +39,18 @@ Never send plaintext contact details where a hashed field is required. `context.
 
 | Event(s) | Exception to the base fields |
 | --- | --- |
-| `app_install`, `app_open`, `app_uninstall` | `client_user_id` is suggested; use a real anonymous ID before account creation |
-| `app_install` | `ip_address` is suggested |
+| `app_install`, `app_open` | `client_user_id` is suggested. Supply a stable `anonymous_id` when it is absent |
+| `app_install` | `click_id` is required when `client_user_id` is absent |
+| `app_install`, `lottery_ticket_settled` | `ip_address` is suggested |
 | `bet` | `ip_address` is suggested where a game-server event lacks end-user IP |
 
-This does not mean that `app_open` or `app_uninstall` can omit a required IP. Do not fabricate missing identities or IPs. For `withdraw_rejected`, use the original withdrawal-request IP rather than the server IP.
+`app_open` still requires an end-user IP. Do not fabricate missing identities or IPs. For `withdraw_rejected`, use the end-user IP from the original withdrawal request.
 
 ## Money and source IDs
 
 Use the exact event fields and their units. A transaction ID, source event ID and request trace ID have different roles; keep original business IDs on retries. The transport response is not a promise of statistical deduplication. Follow the relevant method's retry rules.
 
-Currency and amount roles are event-specific. Crypto events may carry an original asset and an independently denominated fee. The updated iGaming bonus/rejection definitions use fiat-valued ISO 4217 amounts. Ingestion conversion behavior is transport-specific; see the API reference instead of assuming that sharing the catalog makes conversion behavior identical.
+Currency and amount roles are event-specific. Standard financial events use ISO 4217 codes or crypto symbols. Crypto `trade` can carry a fee in a separate currency, and iGaming `bonus_claimed` uses ISO 4217 fiat amounts. See the transport's API reference for conversion behavior.
 
 <a id="envelope-structure"></a>
 <a id="minimal-example"></a>

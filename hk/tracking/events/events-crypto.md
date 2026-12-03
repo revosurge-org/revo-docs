@@ -6,12 +6,12 @@ description: S2S v3 與 Partner Postback v2 共用的事件定義、欄位表和
 
 # Crypto 事件
 
-Crypto 事件（`crypto` 預設）適用於加密貨幣交易所和錢包，涵蓋擴展的用戶生命週期、KYC 與賬戶狀態、資金、交易和獎勵。
+Crypto 事件（`crypto` 預設）適用於加密貨幣交易所和錢包，涵蓋 KYC、交易和獎勵。
 
 > [!IMPORTANT]
 > Crypto 預設集由產品的市場類別啟用。請參閱[事件目錄與驗證](./catalog-validation)。
 
-詳見[通用欄位與身份](/hk/tracking/events/common-fields)。以下表格列出各事件特有的欄位。
+詳見[通用欄位與身份](/hk/tracking/events/common-fields)。以下表格列出事件專屬欄位和適用的通用欄位要求。
 
 所有事件均使用**相同的 `identity.client_user_id`**。RevoSurge 通過此 ID 將用戶轉化關聯到帶來該用戶的廣告活動。
 
@@ -25,74 +25,44 @@ import { s2sV3Events } from '../../../.vitepress/theme/data/s2s-v3-events'
 
 <EventPayloadExplorer :events="s2sV3Events" scope="crypto" lang="hk" />
 
-## 用戶生命週期
-
-### `vip_tier_changed`
-
-降級是強烈的流失信號。首次設置等級時，使用 `direction: upgrade`。
-
-| 欄位                   | 類型   | 要求  | 說明                                                                                                            |
-| ----------------------- | ------ | ------------ | ---------------------------------------------------------------------------------------------------------------------- |
-| `context.new_tier`      | String | **必填** | 當前等級（如 `vip_1`、`gold`）                                                                                    |
-| `context.previous_tier` | String | 建議    | 變更前的等級                                                                                                 |
-| `context.direction`     | String | **必填** | `upgrade` · `downgrade` · `lateral`                                                                                    |
-| `context.trigger`       | String | 建議    | `lifetime_deposits` · `trading_volume` · `asset_balance` · `loyalty_points` · `manual_admin` · `tier_review` · `other` |
-
 ## 驗證與授權
 
 ### `kyc_completed`
 
-多級 KYC 每完成一個等級發送一次。
+**接入要求 · 建議**
+
+KYC 成功完成時發送。
 
 | 欄位 | 類型 | 要求 | 說明 |
 | --- | --- | --- | --- |
-| `context.kyc_level` | String | **必填** | `basic` · `enhanced` · `full` |
-| `context.jurisdiction` | String | **必填** | ISO 3166-1 國家代碼 |
-| `context.verification_method` | String | **必填** | `id_document` · `video` · `sms_otp` · `address_proof` · `bank_verification` |
-| `context.time_to_complete_minutes` | Number | 建議 | 從 `register` 到此事件的分鐘數 |
+| `context.user_agent` | String | 建議 | 終端用戶瀏覽器或裝置的 User-Agent。 |
+| `context.kyc_level` | String | **必填** | `basic`、`enhanced`、`full`。 |
+| `context.jurisdiction` | String | **必填** | ISO 3166-1 國家代碼。 |
+| `context.verification_method` | String | **必填** | `id_document`、`video`、`sms_otp`、`address_proof`、`bank_verification`。 |
+
+參閱 [S2S JSON 和 Postback v2 範例](#kyc-completed-example)。
 
 ### `kyc_rejected`
 
-與 `kyc_completed` 對應，用於分析 KYC 漏斗和拒絕率。
+**接入要求 · 建議**
 
-| 欄位                            | 類型   | 要求  | 說明                                                                                                                                                                           |
-| -------------------------------- | ------ | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `context.kyc_level`              | String | **必填** | `basic` · `enhanced` · `full`                                                                                                                                                         |
-| `context.jurisdiction`           | String | **必填** | ISO 3166-1 國家代碼                                                                                                                                                               |
-| `context.rejection_reason`       | String | **必填** | `document_invalid` · `face_mismatch` · `sanctions_hit` · `duplicate` · `document_unreadable` · `document_expired` · `name_mismatch` · `age_restriction` · `suspected_fraud` · `other` |
-| `context.verification_method`    | String | 建議    | 嘗試的驗證方式                                                                                                                                                         |
-| `context.time_to_reject_minutes` | Number | 建議    | 從 `register` 到此事件的分鐘數                                                                                                                                                 |
+KYC 遭拒絕時發送。
+
+| 欄位 | 類型 | 要求 | 說明 |
+| --- | --- | --- | --- |
+| `context.user_agent` | String | 建議 | 終端用戶瀏覽器或裝置的 User-Agent。 |
+| `context.kyc_level` | String | **必填** | `basic`、`enhanced`、`full`。 |
+| `context.jurisdiction` | String | **必填** | ISO 3166-1 國家代碼。 |
+| `context.rejection_reason` | String | **必填** | `document_invalid`、`face_mismatch`、`sanctions_hit`、`duplicate`、`document_unreadable`、`document_expired`、`name_mismatch`、`age_restriction`、`suspected_fraud`、`other`。 |
+
+參閱 [S2S JSON 和 Postback v2 範例](#kyc-rejected-example)。
 
 ## 資金
 
-僅上報跨越平台邊界的資金流動。用戶自己的錢包之間的划轉（例如現貨 → 合約）**不屬於** `deposit` 或 `withdraw`。金額使用實際轉移的資產計價（0.015 BTC 應傳 `"amount": 0.015, "currency": "BTC"`）；鏈上轉賬同時傳 `network`。
+<a id="deposit"></a>
+<a id="withdraw"></a>
 
-### `deposit`
-
-資金到賬且可用時發送；鏈上充值需等待達到平台要求的確認數。
-
-| 欄位                    | 類型   | 要求  | 說明                                                               |
-| ------------------------ | ------ | ------------ | ------------------------------------------------------------------------- |
-| `context.transaction_id` | String | **必填** | 唯一交易 ID（主鍵）                                                |
-| `context.amount`         | Number | **必填** | 扣除手續費前的充值金額（貨幣欄位）                                     |
-| `context.currency`       | String | **必填** | ISO 4217（法幣）或加密貨幣符號                                          |
-| `context.deposit_type`   | String | 建議    | `onchain` · `fiat_bank` · `card` · `p2p` · `third_party_onramp` · `other` |
-| `context.payment_method` | String | 建議    | 例如 `usdt_trc20` · `card_visa` · `pix`                                   |
-| `context.network`        | String | 建議    | 區塊鏈網絡，例如 `TRC20`                                          |
-| `context.fee_amount`     | Number | 建議    | 收取的充值手續費，以 `currency` 計價                                        |
-| `context.tx_hash`        | String | 建議    | 鏈上交易哈希                                                 |
-
-### `withdraw`
-
-| 欄位                    | 類型   | 要求  | 說明                                        |
-| ------------------------ | ------ | ------------ | -------------------------------------------------- |
-| `context.transaction_id` | String | **必填** | 唯一交易 ID（主鍵）                         |
-| `context.amount`         | Number | **必填** | 扣除手續費前的提現金額（貨幣欄位）           |
-| `context.currency`       | String | **必填** | ISO 4217 或加密貨幣符號                          |
-| `context.withdraw_type`  | String | 建議    | `onchain` · `fiat_bank` · `card` · `p2p` · `other` |
-| `context.network`        | String | 建議    | 區塊鏈網絡，例如 `ERC20`                   |
-| `context.fee_amount`     | Number | 建議    | 收取的提現手續費，以 `currency` 計價              |
-| `context.tx_hash`        | String | 建議    | 鏈上交易哈希                          |
+使用 Standard 的[充值](/hk/tracking/events/events-standard#deposit)和[提款](/hk/tracking/events/events-standard#withdraw)定義。鏈上充值達到適用的確認要求後，填寫扣除手續費前的原資產金額。
 
 ## 交易
 
@@ -102,89 +72,290 @@ import { s2sV3Events } from '../../../.vitepress/theme/data/s2s-v3-events'
 
 ### `trade`
 
-每個已成交訂單發送一個事件：訂單全部成交，或部分成交後撤銷時發送。不要為每次部分成交分別發送事件。合約開倉和平倉屬於不同的已成交訂單，應各自發送 `trade`。
+**接入要求 · 強烈建議**
 
-| 欄位                      | 類型   | 要求  | 說明                                                                                                  |
-| -------------------------- | ------ | ------------ | ------------------------------------------------------------------------------------------------------------ |
-| `context.transaction_id`   | String | **必填** | 唯一訂單 ID（主鍵）                                                                                         |
-| `context.product_type`     | String | **必填** | `futures`（永續和交割合約）· `spot` · `convert` · `other`                                  |
-| `context.amount`           | Number | **必填** | 已成交名義價值（貨幣欄位）。期貨：本次交易的成交數量 × 成交價格，而非保證金            |
-| `context.currency`         | String | **必填** | `amount` 的幣種。USDT 或 USDC 本位：報價資產；幣本位（Coin-M）：該幣種本身       |
-| `context.fee_amount`       | Number | **必填** | 向用戶收取的交易手續費，按抵扣券和手續費抵扣前計算（貨幣欄位）。零手續費交易傳 `0`；掛單返傭傳負值 |
-| `context.fee_currency`     | String | **必填** | `fee_amount` 的幣種                                                                                     |
+每筆真實有成交的訂單回傳一次，在全部成交或部分成交後取消時發送。排除模擬訂單。
+
+| 欄位 | 類型 | 要求 | 說明 |
+| --- | --- | --- | --- |
+| `context.user_agent` | String | 建議 | 終端用戶瀏覽器或裝置的 User-Agent。 |
+| `context.transaction_id` | String | **必填** | 唯一訂單 ID。 |
+| `context.product_type` | String | **必填** | `spot`、`futures`、`convert`、`other`。 |
+| `context.amount` | Number | **必填** | 已成交名義金額。 |
+| `context.currency` | String | **必填** | 成交名義金額的幣別。 |
+| `context.fee_amount` | Number | **必填** | 優惠券及手續費抵扣前的交易手續費。免手續費填 `0`，掛單返佣填負數。 |
+| `context.fee_currency` | String | **必填** | 手續費幣別。 |
+
+參閱 [S2S JSON 和 Postback v2 範例](#trade-example)。
 
 ### 替代方案： `trade_daily_summary`
 
-如果無法逐筆發送 `trade`，可在每天結束後（UTC），按用戶、日期和 `product_type` 各發送一個 `trade_daily_summary` 事件作為替代。
+**接入要求 · 建議**
 
-> **注意：** 推薦逐筆發送 `trade`。每日匯總只能按天記錄首次交易，且最多延遲一天到達，會減慢廣告活動優化。
+UTC 日結束後，按產品、帳戶、UTC 交易日期及產品類型各發送一條彙總。同一組交易在日彙總和逐筆 `trade` 中擇一回傳。用上述組合鍵去重，並與接入團隊約定更正規則。
 
-| 欄位                     | 類型   | 要求  | 說明                                                                 |
-| ------------------------- | ------ | ------------ | --------------------------------------------------------------------------- |
-| `identity.client_user_id` | String | **必填** | 與 `register` 和 `deposit` 相同的用戶 ID                                 |
-| `context.date`            | String | **必填** | 交易日期，UTC 時區，格式為 `YYYY-MM-DD`                                           |
-| `context.product_type`    | String | **必填** | `futures` · `spot` · `convert` · `other`                                    |
-| `context.amount_usd`      | Number | **必填** | 當天已成交名義價值總額，以 USD 計價                             |
-| `context.fee_usd`         | Number | **必填** | 當天收取的交易手續費總額，以 USD 計價，按抵扣券和手續費抵扣前計算 |
-| `context.trade_count`     | Number | **必填** | 當天已成交訂單數量                                            |
+| 欄位 | 類型 | 要求 | 說明 |
+| --- | --- | --- | --- |
+| `context.user_agent` | String | 建議 | 終端用戶瀏覽器或裝置的 User-Agent。 |
+| `context.date` | String | **必填** | UTC 交易日期，格式為 `YYYY-MM-DD`。 |
+| `context.product_type` | String | **必填** | `futures`、`spot`、`convert`、`other`。 |
+| `context.amount` | Number | **必填** | 當日成交名義金額，以 USD 計。 |
+| `context.currency` | String | **必填** | `USD`。 |
+| `context.fee_amount` | Number | **必填** | 當日交易手續費，以 USD 計，按優惠券及手續費抵扣前計算。淨掛單返佣填負數。 |
+| `context.fee_currency` | String | **必填** | `USD`。 |
+| `context.trade_count` | Number | 建議 | 成交訂單數。 |
+
+參閱 [S2S JSON 和 Postback v2 範例](#trade-daily-summary-example)。
 
 ## 獎勵
 
 ### `reward_claimed`
 
-結合 `deposit` 和 `trade`，識別領取獎勵但從未交易的用戶。使用 `reward_trigger` 表明獲得獎勵的行為，例如首次合約交易獲得的優惠券。
+**接入要求 · 建議**
 
-| 欄位                    | 類型   | 要求  | 說明                                                                                                                                                            |
-| ------------------------ | ------ | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `context.reward_id`      | String | **必填** | 唯一獎勵實例 ID（主鍵）                                                                                                                                         |
-| `context.reward_type`    | String | **必填** | `signup_bonus` · `deposit_bonus` · `trading_fee_voucher` · `futures_bonus` · `position_airdrop` · `airdrop` · `referral_reward` · `cashback` · `task_reward` · `other` |
-| `context.reward_trigger` | String | **必填** | 獲得獎勵的行為： `register` · `kyc` · `first_deposit` · `first_trade` · `first_futures_trade` · `first_copy_trade` · `trading_volume` · `other`          |
-| `context.value`          | Number | **必填** | 獎勵價值（貨幣欄位）                                                                                                                                                |
-| `context.currency`       | String | **必填** | 幣種                                                                                                                                                               |
-| `context.expires_at`     | Number | 建議    | 獎勵到期時間，UTC 毫秒                                                                                                                                                  |
+用戶領取獎勵時發送。
+
+| 欄位 | 類型 | 要求 | 說明 |
+| --- | --- | --- | --- |
+| `context.user_agent` | String | 建議 | 終端用戶瀏覽器或裝置的 User-Agent。 |
+| `context.reward_id` | String | **必填** | 唯一獎勵實例 ID。 |
+| `context.amount` | Number | **必填** | 獎勵金額。 |
+| `context.currency` | String | **必填** | 獎勵幣別。 |
+| `context.reward_type` | String | **必填** | `signup_bonus`、`deposit_bonus`、`trading_fee_voucher`、`futures_bonus`、`position_airdrop`、`airdrop`、`referral_reward`、`cashback`、`task_reward`、`other`。 |
+| `context.reward_trigger` | String | 建議 | 觸發獎勵的行為，`register`、`kyc`、`first_deposit`、`first_trade`、`first_futures_trade`、`first_copy_trade`、`trading_volume`、`other`。 |
+
+參閱 [S2S JSON 和 Postback v2 範例](#reward-claimed-example)。
 
 ## 編碼範例 {#encoding-examples}
 
-以下範例使用合成值。正式填報時使用實際發生時間、身份和業務值。Postback 範例使用 dry run，請使用確認的 origin、Connection ID 和密鑰。
-
 ### 加密貨幣充值 {#crypto-deposit}
+
+參閱[標準充值範例](/hk/tracking/events/events-standard#deposit-example)，使用原始充值金額和資產填寫 `amount` 和 `currency`。
+
+### trade 編碼範例 {#trade-example}
 
 ::: code-group
 
 ```json [S2S JSON]
 {
-  "event": "deposit",
-  "timestamp": 1793870100000,
+  "event": "trade",
+  "timestamp": 1795651200000,
   "identity": {
-    "client_user_id": "example_player",
-    "click_id": "EXAMPLE_RS_CLICK_ID"
+    "client_user_id": "user_123",
+    "click_id": "RS_clk_example",
+    "anonymous_id": "anon_123"
   },
   "context": {
-    "ip_address": "203.0.113.10",
-    "transaction_id": "example_crypto_deposit_001",
-    "amount": 0.015,
-    "currency": "BTC",
-    "deposit_type": "onchain",
-    "network": "Bitcoin"
+    "ip_address": "192.0.2.1",
+    "user_agent": "Mozilla/5.0 (Linux; Android 14) ExampleApp/2.0",
+    "transaction_id": "order_001",
+    "product_type": "spot",
+    "amount": 100,
+    "currency": "USDT",
+    "fee_amount": 0.1,
+    "fee_currency": "USDT"
   }
 }
 ```
 
-```bash [Postback v2 查詢參數]
+```bash [Postback v2 query]
 curl --get "$MMP_ORIGIN/v2/pb/$CONNECTION_ID/events" \
   --data-urlencode "k=$POSTBACK_KEY" \
   --data-urlencode 'dryrun=1' \
-  --data-urlencode 'event_id=example-deposit-001' \
-  --data-urlencode 'event=deposit' \
-  --data-urlencode 'timestamp=1793870100000' \
-  --data-urlencode 'identity.client_user_id=example_player' \
-  --data-urlencode 'identity.click_id=EXAMPLE_RS_CLICK_ID' \
-  --data-urlencode 'context.ip_address=203.0.113.10' \
-  --data-urlencode 'context.transaction_id=example_crypto_deposit_001' \
-  --data-urlencode 'context.amount=0.015' \
-  --data-urlencode 'context.currency=BTC' \
-  --data-urlencode 'context.deposit_type=onchain' \
-  --data-urlencode 'context.network=Bitcoin'
+  --data-urlencode 'event_id=example-trade-001' \
+  --data-urlencode 'event=trade' \
+  --data-urlencode 'timestamp=1795651200000' \
+  --data-urlencode 'identity.client_user_id=user_123' \
+  --data-urlencode 'identity.click_id=RS_clk_example' \
+  --data-urlencode 'identity.anonymous_id=anon_123' \
+  --data-urlencode 'context.ip_address=192.0.2.1' \
+  --data-urlencode 'context.user_agent=Mozilla/5.0 (Linux; Android 14) ExampleApp/2.0' \
+  --data-urlencode 'context.transaction_id=order_001' \
+  --data-urlencode 'context.product_type=spot' \
+  --data-urlencode 'context.amount=100' \
+  --data-urlencode 'context.currency=USDT' \
+  --data-urlencode 'context.fee_amount=0.1' \
+  --data-urlencode 'context.fee_currency=USDT'
+```
+
+:::
+
+### trade_daily_summary 編碼範例 {#trade-daily-summary-example}
+
+::: code-group
+
+```json [S2S JSON]
+{
+  "event": "trade_daily_summary",
+  "timestamp": 1795737900000,
+  "identity": {
+    "client_user_id": "user_123",
+    "click_id": "RS_clk_example",
+    "anonymous_id": "anon_123"
+  },
+  "context": {
+    "ip_address": "192.0.2.1",
+    "user_agent": "Mozilla/5.0 (Linux; Android 14) ExampleApp/2.0",
+    "date": "2026-11-26",
+    "product_type": "spot",
+    "amount": 100,
+    "currency": "USD",
+    "fee_amount": 1,
+    "fee_currency": "USD",
+    "trade_count": 2
+  }
+}
+```
+
+```bash [Postback v2 query]
+curl --get "$MMP_ORIGIN/v2/pb/$CONNECTION_ID/events" \
+  --data-urlencode "k=$POSTBACK_KEY" \
+  --data-urlencode 'dryrun=1' \
+  --data-urlencode 'event_id=example-trade_daily_summary-001' \
+  --data-urlencode 'event=trade_daily_summary' \
+  --data-urlencode 'timestamp=1795737900000' \
+  --data-urlencode 'identity.client_user_id=user_123' \
+  --data-urlencode 'identity.click_id=RS_clk_example' \
+  --data-urlencode 'identity.anonymous_id=anon_123' \
+  --data-urlencode 'context.ip_address=192.0.2.1' \
+  --data-urlencode 'context.user_agent=Mozilla/5.0 (Linux; Android 14) ExampleApp/2.0' \
+  --data-urlencode 'context.date=2026-11-26' \
+  --data-urlencode 'context.product_type=spot' \
+  --data-urlencode 'context.amount=100' \
+  --data-urlencode 'context.currency=USD' \
+  --data-urlencode 'context.fee_amount=1' \
+  --data-urlencode 'context.fee_currency=USD' \
+  --data-urlencode 'context.trade_count=2'
+```
+
+:::
+
+### kyc_completed 編碼範例 {#kyc-completed-example}
+
+::: code-group
+
+```json [S2S JSON]
+{
+  "event": "kyc_completed",
+  "timestamp": 1795651200000,
+  "identity": {
+    "client_user_id": "user_123",
+    "click_id": "RS_clk_example",
+    "anonymous_id": "anon_123"
+  },
+  "context": {
+    "ip_address": "192.0.2.1",
+    "user_agent": "Mozilla/5.0 (Linux; Android 14) ExampleApp/2.0",
+    "kyc_level": "basic",
+    "jurisdiction": "IN",
+    "verification_method": "id_document"
+  }
+}
+```
+
+```bash [Postback v2 query]
+curl --get "$MMP_ORIGIN/v2/pb/$CONNECTION_ID/events" \
+  --data-urlencode "k=$POSTBACK_KEY" \
+  --data-urlencode 'dryrun=1' \
+  --data-urlencode 'event_id=example-kyc_completed-001' \
+  --data-urlencode 'event=kyc_completed' \
+  --data-urlencode 'timestamp=1795651200000' \
+  --data-urlencode 'identity.client_user_id=user_123' \
+  --data-urlencode 'identity.click_id=RS_clk_example' \
+  --data-urlencode 'identity.anonymous_id=anon_123' \
+  --data-urlencode 'context.ip_address=192.0.2.1' \
+  --data-urlencode 'context.user_agent=Mozilla/5.0 (Linux; Android 14) ExampleApp/2.0' \
+  --data-urlencode 'context.kyc_level=basic' \
+  --data-urlencode 'context.jurisdiction=IN' \
+  --data-urlencode 'context.verification_method=id_document'
+```
+
+:::
+
+### kyc_rejected 編碼範例 {#kyc-rejected-example}
+
+::: code-group
+
+```json [S2S JSON]
+{
+  "event": "kyc_rejected",
+  "timestamp": 1795651200000,
+  "identity": {
+    "client_user_id": "user_123",
+    "click_id": "RS_clk_example",
+    "anonymous_id": "anon_123"
+  },
+  "context": {
+    "ip_address": "192.0.2.1",
+    "user_agent": "Mozilla/5.0 (Linux; Android 14) ExampleApp/2.0",
+    "kyc_level": "basic",
+    "jurisdiction": "IN",
+    "rejection_reason": "document_invalid"
+  }
+}
+```
+
+```bash [Postback v2 query]
+curl --get "$MMP_ORIGIN/v2/pb/$CONNECTION_ID/events" \
+  --data-urlencode "k=$POSTBACK_KEY" \
+  --data-urlencode 'dryrun=1' \
+  --data-urlencode 'event_id=example-kyc_rejected-001' \
+  --data-urlencode 'event=kyc_rejected' \
+  --data-urlencode 'timestamp=1795651200000' \
+  --data-urlencode 'identity.client_user_id=user_123' \
+  --data-urlencode 'identity.click_id=RS_clk_example' \
+  --data-urlencode 'identity.anonymous_id=anon_123' \
+  --data-urlencode 'context.ip_address=192.0.2.1' \
+  --data-urlencode 'context.user_agent=Mozilla/5.0 (Linux; Android 14) ExampleApp/2.0' \
+  --data-urlencode 'context.kyc_level=basic' \
+  --data-urlencode 'context.jurisdiction=IN' \
+  --data-urlencode 'context.rejection_reason=document_invalid'
+```
+
+:::
+
+### reward_claimed 編碼範例 {#reward-claimed-example}
+
+::: code-group
+
+```json [S2S JSON]
+{
+  "event": "reward_claimed",
+  "timestamp": 1795651200000,
+  "identity": {
+    "client_user_id": "user_123",
+    "click_id": "RS_clk_example",
+    "anonymous_id": "anon_123"
+  },
+  "context": {
+    "ip_address": "192.0.2.1",
+    "user_agent": "Mozilla/5.0 (Linux; Android 14) ExampleApp/2.0",
+    "reward_id": "reward_001",
+    "amount": 10,
+    "currency": "USDT",
+    "reward_type": "signup_bonus",
+    "reward_trigger": "register"
+  }
+}
+```
+
+```bash [Postback v2 query]
+curl --get "$MMP_ORIGIN/v2/pb/$CONNECTION_ID/events" \
+  --data-urlencode "k=$POSTBACK_KEY" \
+  --data-urlencode 'dryrun=1' \
+  --data-urlencode 'event_id=example-reward_claimed-001' \
+  --data-urlencode 'event=reward_claimed' \
+  --data-urlencode 'timestamp=1795651200000' \
+  --data-urlencode 'identity.client_user_id=user_123' \
+  --data-urlencode 'identity.click_id=RS_clk_example' \
+  --data-urlencode 'identity.anonymous_id=anon_123' \
+  --data-urlencode 'context.ip_address=192.0.2.1' \
+  --data-urlencode 'context.user_agent=Mozilla/5.0 (Linux; Android 14) ExampleApp/2.0' \
+  --data-urlencode 'context.reward_id=reward_001' \
+  --data-urlencode 'context.amount=10' \
+  --data-urlencode 'context.currency=USDT' \
+  --data-urlencode 'context.reward_type=signup_bonus' \
+  --data-urlencode 'context.reward_trigger=register'
 ```
 
 :::

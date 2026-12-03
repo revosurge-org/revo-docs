@@ -99,9 +99,9 @@ UTC, so it can look intermittent.
 
 **Fix:** Send at least one of `identity.client_user_id` or `identity.anonymous_id`. `identity.click_id` is an attribution identifier and does not satisfy this requirement on its own.
 
-Use your stable account ID once known. Before registration/login, use a genuine stable anonymous ID where the event permits it. For `app_install`, `app_open` and `app_uninstall`, `client_user_id` is suggested; this does not remove the envelope's requirement for a usable user or anonymous identity.
+Use your stable account ID once known. For `app_install` and `app_open`, supply a stable `anonymous_id` when `client_user_id` is unavailable. In that case `app_install` also requires `click_id`.
 
-Check the event-specific requirements as well. The updated `bonus_claimed` and `withdraw_rejected` definitions require `client_user_id`; do not substitute a click ID or fabricate an account ID. Missing required identity is a validation failure, not a successfully stored event without attribution. See [base properties](/en/tracking/events/common-fields#identity).
+The `bonus_claimed`, `withdraw_rejected` and `lottery_ticket_settled` events require a real `client_user_id`. The request fails validation if the required identity is missing. See [base properties](/en/tracking/events/common-fields#identity).
 
 ### `S2S-R-08` — User ID does not match across methods
 
@@ -119,7 +119,7 @@ not retroactively join the split profiles.
 
 **Fix:** Send the actual end-user IPv4/IPv6 address in `context.ip_address` when required by the event. Do not send the backend server IP. Behind a proxy/CDN, use the client IP resolved through your trusted proxy configuration rather than blindly trusting an incoming forwarded header.
 
-IP is suggested for `app_install` and `bet`; it remains required for `app_open` and `app_uninstall` under the documented base rules. A missing required IP fails validation; an allowed omission is different from that failure.
+IP is suggested for `app_install`, `bet` and `lottery_ticket_settled`. The `app_open` event requires IP and fails validation when it is missing.
 
 For `withdraw_rejected`, use the original withdrawal-request IP. If a required source IP is unavailable, resolve the integration gap rather than inventing a value. Check the [base-property exceptions](/en/tracking/events/common-fields#downgrades) and the actual event definition.
 
@@ -172,12 +172,14 @@ catch people out:
 
 | Event | Required context fields |
 | --- | --- |
-| `deposit` | `context.transaction_id` · `context.amount` · `context.currency` |
-| `deposit_initiated` | `context.transaction_id` |
-| `deposit_failed` | `context.transaction_id` |
-| `withdraw` | `context.transaction_id` · `context.amount` · `context.currency` |
+| `deposit` · `deposit_initiated` · `withdraw` | `context.transaction_id` · `context.amount` · `context.currency` |
+| `deposit_failed` | `context.transaction_id` · `context.amount` · `context.currency` · `context.failure_reason` |
+| `withdraw_rejected` | `context.transaction_id` · `context.amount` · `context.currency` · `context.rejection_reason` |
 | `bet` | `context.transaction_id` |
-| `app_install` · `app_open` · `app_uninstall` | `context.platform` (`ios` / `android` / `web`) |
+| `lottery_ticket_settled` | `context.transaction_id` · `context.amount` · `context.currency` · `context.result_amount` · `context.lottery_name` |
+| `app_open` | `context.platform` (`ios` / `android` / `web`) |
+| `email_verified` | `context.email_hash` |
+| `phone_verified` | `context.phone_hash` |
 
 `context.amount` and `context.currency` are **not optional** on `deposit`. A deposit without
 them is rejected with `400 VALIDATION_ERROR`, `rule: "required"` — it does not arrive as a

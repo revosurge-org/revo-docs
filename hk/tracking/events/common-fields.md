@@ -28,7 +28,7 @@ S2S v3 發送嵌套 JSON，Partner Postback v2 使用以點號分隔的規範查
 
 ## 身份 {#identity}
 
-跨來源使用同一穩定帳戶 ID。註冊前保留真實的匿名身份。至少提供一種用戶身份，`bonus_claimed` 和 `withdraw_rejected` 等事件要求帳戶身份。聯盟平台的點擊 ID 和 RevoSurge 點擊 ID 應分別保留，在 `identity.click_id` 中發送原始 RevoSurge 值。
+跨來源使用同一穩定帳戶 ID。註冊前保留真實的匿名身份。至少提供一種用戶身份，`bonus_claimed`、`withdraw_rejected` 和 `lottery_ticket_settled` 要求帳戶身份。聯盟平台的點擊 ID 和 RevoSurge 點擊 ID 應分別保留，在 `identity.click_id` 中發送原始 RevoSurge 值。
 
 <a id="時間戳"></a>
 
@@ -48,15 +48,16 @@ S2S v3 發送嵌套 JSON，Partner Postback v2 使用以點號分隔的規範查
 
 | 事件 | 例外 |
 | --- | --- |
-| `app_install`、`app_open`、`app_uninstall` | `client_user_id` 為建議欄位。註冊前使用真實的匿名 ID |
-| `app_install` | `ip_address` 為建議欄位 |
+| `app_install`、`app_open` | `client_user_id` 為建議欄位。缺少該欄位時，必須提供穩定的 `anonymous_id` |
+| `app_install` | 缺少 `client_user_id` 時，`click_id` 必填 |
+| `app_install`、`lottery_ticket_settled` | `ip_address` 為建議欄位 |
 | `bet` | 遊戲伺服器缺少終端用戶 IP 時，`ip_address` 為建議欄位 |
 
-`app_open` 和 `app_uninstall` 仍應滿足其 IP 要求。`withdraw_rejected` 使用原始提款申請的終端用戶 IP。缺少來源身份或 IP 時，按實際資料處理。
+`app_open` 仍要求終端用戶 IP。`withdraw_rejected` 使用原始提款申請的終端用戶 IP。缺少來源身份或 IP 時，按實際資料處理。
 
 ## 金額和來源 ID {#money-and-source-ids}
 
-按事件定義發送金額、幣別和計量單位。交易 ID、來源事件 ID 和請求追蹤 ID 各有用途，重試時保留原始業務 ID。具體的重試和金額處理規則由各傳輸方式定義。Crypto 交易金額和手續費可使用不同資產。更新後的 iGaming 獎金與拒絕提款事件使用 ISO 4217 法幣。
+按事件定義發送金額、幣別和計量單位。交易 ID、來源事件 ID 和請求追蹤 ID 各有用途，重試時保留原始業務 ID。具體的重試和金額處理規則由各傳輸方式定義。標準資金事件使用 ISO 4217 幣別代碼或加密貨幣符號。Crypto `trade` 的交易金額和手續費可使用不同資產，iGaming `bonus_claimed` 使用 ISO 4217 法幣。
 
 <a id="最小範例"></a>
 <a id="minimal-example"></a>

@@ -9,7 +9,7 @@ import { cryptoEvents } from './s2s-v3-crypto-events'
 // dotted paths (e.g. "privacy.email_hash" => context.privacy.email_hash).
 
 export type Lang = 'en' | 'cn' | 'hk'
-export type Req = 'required' | 'suggested' | 'optional'
+export type Req = 'required' | 'suggested' | 'optional' | 'required_if_no_client_user_id'
 export type Slot = 'envelope' | 'identity' | 'context'
 export type FieldType = 'String' | 'Number' | 'Boolean'
 export type Scope = 'standard' | 'igaming' | 'crypto'
@@ -37,6 +37,7 @@ export interface EventDef {
   scope: Scope
   category: string
   categoryLabel: I18n
+  description?: I18n
   fields: FieldDef[]
 }
 
@@ -78,6 +79,16 @@ const base = (
   f('ip_address', 'context', 'String', ip, '203.0.113.1', ipDescription),
 ]
 
+const appLifecycleBase = (name: 'app_install' | 'app_open'): FieldDef[] => {
+  const isInstall = name === 'app_install'
+  return base(name, 'suggested', isInstall ? 'suggested' : 'required').map((field): FieldDef => {
+    if (field.slot === 'identity' && (field.path === 'anonymous_id' || (isInstall && field.path === 'click_id'))) {
+      return { ...field, req: 'required_if_no_client_user_id' }
+    }
+    return field
+  })
+}
+
 const CAT: Record<string, I18n> = {
   user_lifecycle: tri('User Lifecycle', '用户生命周期', '用戶生命週期'),
   verification_consent: tri('Verification & Consent', '验证与授权', '驗證與授權'),
@@ -97,11 +108,32 @@ const def = (name: string, scope: Scope, category: string, extra: FieldDef[], ba
 
 // Reused descriptions
 const D_UA = tri('Browser / device user-agent string.', '浏览器/设备 user-agent 字符串。', '瀏覽器/裝置 user-agent 字串。')
+const userAgent = f('user_agent', 'context', 'String', 'suggested', 'Mozilla/5.0', D_UA)
 const D_PLATFORM = tri('Device platform.', '设备平台。', '裝置平台。')
 const D_CURRENCY = tri('ISO 4217 (fiat) or crypto symbol.', 'ISO 4217（法币）或加密货币符号。', 'ISO 4217（法幣）或加密貨幣符號。')
-const D_CURRENCY2 = tri('ISO 4217 or crypto symbol.', 'ISO 4217 或加密货币符号。', 'ISO 4217 或加密貨幣符號。')
 const D_TXN = tri('Unique transaction ID (PK).', '唯一交易 ID（主键）。', '唯一交易 ID（主鍵）。')
 const D_CRYPTO = tri('true for crypto.', '加密货币为 true。', '加密貨幣為 true。')
+
+const D_DEPOSIT_ORDER = tri(
+  'Stable source transaction ID shared by all stages of the same deposit order.',
+  '同一笔充值订单的各阶段共用稳定的来源交易 ID。',
+  '同一筆充值訂單的各階段共用穩定的來源交易 ID。',
+)
+
+const standardMoneyFields = (
+  transactionId: string, amount: number, currency: string, amountDescription: I18n, transactionDescription = D_TXN,
+): FieldDef[] => [
+  f('user_agent', 'context', 'String', 'suggested', 'Mozilla/5.0', D_UA),
+  f('transaction_id', 'context', 'String', 'required', transactionId, transactionDescription),
+  f('amount', 'context', 'Number', 'required', amount, amountDescription, { monetary: true }),
+  f('currency', 'context', 'String', 'required', currency, D_CURRENCY),
+]
+
+const depositPaymentMethod = f('payment_method', 'context', 'String', 'suggested', 'card_visa', tri(
+  'Payment channel. Use a stable advertiser-defined code, such as card_visa or usdt_trc20.',
+  '支付渠道。使用稳定的广告主自定义代码，例如 card_visa 或 usdt_trc20。',
+  '支付管道。使用穩定的廣告主自訂代碼，例如 card_visa 或 usdt_trc20。',
+))
 
 // general.core: the device of the user completing this registration,
 // including the newly registered user in referral_register (not the referrer).
@@ -153,159 +185,99 @@ export const s2sV3Events: EventDef[] = [
     f('user_agent', 'context', 'String', 'suggested', 'Mozilla/5.0 (...)', D_UA),
   ]),
   def('email_verified', 'standard', 'verification_consent', [
-    f('email_hash', 'context', 'String', 'suggested', HASH_SAMPLE,
-      tri('SHA-256 of email. Never plaintext.', '邮箱的 SHA-256。绝不传明文。', '電郵的 SHA-256。絕不傳明文。'), { pii: true }),
-    f('verification_method', 'context', 'String', 'suggested', 'link',
-      tri('How the email was verified.', '邮箱验证方式。', '電郵驗證方式。'), { enumValues: ['link', 'otp', 'magic_link'] }),
+    userAgent,
+    f('email_hash', 'context', 'String', 'required', HASH_SAMPLE, tri(
+      'SHA-256 of the trimmed, lowercased email, as 64 lowercase hex characters. Send only when permitted.',
+      '先去除邮箱首尾空格并转为小写，再对其计算 SHA-256。使用 64 位小写十六进制字符，仅在获准时发送。',
+      '先去除電郵首尾空白並轉為小寫，再計算 SHA-256。使用 64 位小寫十六進制字元，僅在獲准時發送。',
+    ), { pii: true }),
   ]),
   def('phone_verified', 'standard', 'verification_consent', [
-    f('phone_hash', 'context', 'String', 'suggested', HASH_SAMPLE,
-      tri('SHA-256 of phone. Never plaintext.', '手机号的 SHA-256。绝不传明文。', '電話號碼的 SHA-256。絕不傳明文。'), { pii: true }),
-    f('phone_country_code', 'context', 'String', 'suggested', '+91',
-      tri('E.164 country calling code (e.g. +91).', 'E.164 国家区号（如 +91）。', 'E.164 國家區號（如 +91）。')),
-    f('verification_method', 'context', 'String', 'suggested', 'sms_otp',
-      tri('How the phone was verified. Prefer voice_call / whatsapp_otp; call / whatsapp are deprecated aliases.', '手机验证方式。建议用 voice_call / whatsapp_otp；call / whatsapp 为已弃用的旧值。', '電話驗證方式。建議用 voice_call / whatsapp_otp；call / whatsapp 為已棄用的舊值。'), { enumValues: ['sms_otp', 'voice_call', 'whatsapp_otp', 'call', 'whatsapp'] }),
-  ]),
-  def('marketing_consent_updated', 'standard', 'verification_consent', [
-    f('allow_email', 'context', 'Boolean', 'required', true,
-      tri('Consent to email. Send the full state of all four channels each time.', '同意邮件。每次发送时上报全部四个渠道的完整状态。', '同意電郵。每次發送時上報全部四個渠道的完整狀態。')),
-    f('allow_sms', 'context', 'Boolean', 'required', true, tri('Consent to SMS.', '同意短信。', '同意短訊。')),
-    f('allow_push', 'context', 'Boolean', 'required', false, tri('Consent to push.', '同意推送。', '同意推送。')),
-    f('allow_whatsapp', 'context', 'Boolean', 'required', true, tri('Consent to WhatsApp.', '同意 WhatsApp。', '同意 WhatsApp。')),
-    f('update_source', 'context', 'String', 'suggested', 'settings_page',
-      tri('What triggered the change.', '变更触发来源。', '變更觸發來源。'), { enumValues: ['signup', 'settings_page', 'unsubscribe_link', 'support', 'admin'] }),
+    userAgent,
+    f('phone_hash', 'context', 'String', 'required', HASH_SAMPLE, tri(
+      'SHA-256 of the E.164 phone number including its leading plus sign, as 64 lowercase hex characters. Send only when permitted.',
+      '对含前导加号的 E.164 号码计算 SHA-256。使用 64 位小写十六进制字符，仅在获准时发送。',
+      '對含前導加號的 E.164 號碼計算 SHA-256。使用 64 位小寫十六進制字元，僅在獲准時發送。',
+    ), { pii: true }),
   ]),
   def('app_install', 'standard', 'app_lifecycle', [
-    f('platform', 'context', 'String', 'required', 'android', D_PLATFORM, { enumValues: ['ios', 'android', 'web'] }),
-    f('app_version', 'context', 'String', 'suggested', '3.4.1', tri('App version on install.', '安装时的 App 版本。', '安裝時的 App 版本。')),
-    f('attribution.install_source', 'context', 'String', 'suggested', 'google_ads',
-      tri('Media source / channel (from MMP).', '媒体来源/渠道（来自 MMP）。', '媒體來源/渠道（來自 MMP）。')),
-    f('device_id', 'context', 'String', 'suggested', 'dev_abc123', tri('Device identifier.', '设备标识。', '裝置標識。')),
-    f('store', 'context', 'String', 'suggested', 'play_store',
-      tri('Install store: app_store / play_store / apk_direct.', '安装商店：app_store / play_store / apk_direct。', '安裝商店：app_store / play_store / apk_direct。')),
-    f('campaign_id', 'context', 'String', 'suggested', 'cmp_123', tri('Campaign ID (from MMP).', '广告活动 ID（来自 MMP）。', '廣告活動 ID（來自 MMP）。')),
-    f('is_reattribution', 'context', 'Boolean', 'suggested', false, tri('true if reinstall / reattribution.', '重装/重新归因为 true。', '重裝/重新歸因為 true。')),
-  ], base('app_install', 'suggested', 'suggested')),
+    userAgent,
+    f('platform', 'context', 'String', 'suggested', 'android', D_PLATFORM, { enumValues: ['ios', 'android', 'web'] }),
+  ], appLifecycleBase('app_install')),
   def('app_open', 'standard', 'app_lifecycle', [
+    userAgent,
     f('platform', 'context', 'String', 'required', 'android', D_PLATFORM, { enumValues: ['ios', 'android', 'web'] }),
     f('app_version', 'context', 'String', 'suggested', '3.4.1', tri('App version.', 'App 版本。', 'App 版本。')),
     f('session_id', 'context', 'String', 'suggested', 'sess_001', tri('Session identifier.', '会话标识。', '工作階段標識。')),
     f('is_first_open', 'context', 'Boolean', 'suggested', true, tri('true for first open after install.', '安装后首次打开为 true。', '安裝後首次打開為 true。')),
-  ], base('app_open', 'suggested', 'required')),
-  def('app_uninstall', 'standard', 'app_lifecycle', [
-    f('platform', 'context', 'String', 'required', 'android', D_PLATFORM, { enumValues: ['ios', 'android', 'web'] }),
-    f('app_version', 'context', 'String', 'suggested', '3.4.1', tri('Last installed version.', '最后安装的版本。', '最後安裝的版本。')),
-    f('days_since_install', 'context', 'Number', 'suggested', 30, tri('Days from install to uninstall.', '从安装到卸载的天数。', '從安裝到卸載的天數。')),
-  ], base('app_uninstall', 'suggested', 'required')),
-  def('push_permission_updated', 'standard', 'app_lifecycle', [
-    f('platform', 'context', 'String', 'required', 'android', D_PLATFORM, { enumValues: ['ios', 'android', 'web'] }),
-    f('permission_status', 'context', 'String', 'required', 'granted',
-      tri('Push permission state.', '推送权限状态。', '推送權限狀態。'), { enumValues: ['granted', 'denied', 'provisional', 'revoked'] }),
-    f('push_enabled', 'context', 'Boolean', 'suggested', true, tri('true if push permission granted.', '已授予推送权限为 true。', '已授予推送權限為 true。')),
-    f('update_source', 'context', 'String', 'suggested', 'system_prompt', tri('What triggered the change: system_prompt / settings / onboarding.', '变更触发来源：system_prompt / settings / onboarding。', '變更觸發來源：system_prompt / settings / onboarding。')),
+  ], appLifecycleBase('app_open')),
+
+  def('deposit', 'standard', 'financial', [
+    ...standardMoneyFields('dep_001', 500, 'INR',
+      tri('Original deposit amount. For on-chain deposits, report the original asset amount before fees.', '原始充值金额。链上充值上报扣除手续费前的原资产金额。', '原始充值金額。鏈上充值回傳扣除手續費前的原資產金額。'), D_DEPOSIT_ORDER),
+    depositPaymentMethod,
   ]),
+  def('deposit_initiated', 'standard', 'financial', [
+    ...standardMoneyFields('dep_001', 500, 'INR', tri('Requested deposit amount.', '申请充值金额。', '申請充值金額。'), D_DEPOSIT_ORDER),
+    depositPaymentMethod,
+  ]),
+  def('deposit_failed', 'standard', 'financial', [
+    ...standardMoneyFields('dep_002', 500, 'INR', tri('Requested deposit amount.', '申请充值金额。', '申請充值金額。'), D_DEPOSIT_ORDER),
+    depositPaymentMethod,
+    f('failure_reason', 'context', 'String', 'required', 'declined_by_issuer',
+      tri('Why the deposit failed.', '充值失败原因。', '充值失敗原因。'), { enumValues: ['insufficient_funds', 'declined_by_issuer', 'network_error', 'fraud_blocked', 'amount_limit', 'unknown'] }),
+  ]),
+  def('withdraw', 'standard', 'financial', [
+    ...standardMoneyFields('wd_001', 0.005, 'BTC', tri('Original withdrawal amount.', '原始提现金额。', '原始提款金額。')),
+  ]),
+  def('withdraw_rejected', 'standard', 'financial', [
+    ...standardMoneyFields('wd_002', 200, 'INR', tri('Rejected withdrawal amount.', '被拒的提现金额。', '遭拒絕的提款金額。')),
+    f('rejection_reason', 'context', 'String', 'required', 'kyc_required',
+      tri('Final rejection reason. Use manual_review only after rejection.', '最终拒绝原因。仅在已拒绝后使用 manual_review。', '最終拒絕原因。僅在已拒絕後使用 manual_review。'), { enumValues: ['bonus_terms_violation', 'wagering_not_met', 'multi_account', 'suspected_fraud', 'kyc_required', 'payment_risk', 'aml_flag', 'manual_review', 'other'] }),
+  ], base('withdraw_rejected', 'required', 'required', tri('End-user IP from the original withdrawal request.', '原始提现申请的终端用户 IP。', '原始提款申請的終端用戶 IP。'))),
 
   // ============================ IGAMING (industry, subscription) ============================
   def('session_ended', 'igaming', 'user_lifecycle', [
+    userAgent,
     f('session_id', 'context', 'String', 'required', 'sess_001', tri('Unique session ID.', '唯一会话 ID。', '唯一工作階段 ID。')),
-    f('session_start_at', 'context', 'Number', 'required', 1718276400000, tri('Session start, UTC ms.', '会话开始，UTC 毫秒。', '工作階段開始，UTC 毫秒。')),
     f('duration_minutes', 'context', 'Number', 'required', 60, tri('Total session length (minutes).', '会话总时长（分钟）。', '工作階段總時長（分鐘）。')),
-    f('total_wagered', 'context', 'Number', 'suggested', 250.0, tri('Total wagered in session.', '会话内总投注额。', '工作階段內總投注額。')),
-    f('total_won', 'context', 'Number', 'suggested', 180.0, tri('Total won in session.', '会话内总赢额。', '工作階段內總贏額。')),
-    f('bet_count', 'context', 'Number', 'suggested', 42, tri('Number of bets in session.', '会话内投注次数。', '工作階段內投注次數。')),
-    f('currency', 'context', 'String', 'suggested', 'USD', tri('Required if wagered / won is sent.', '若上报 wagered / won 则必填。', '若上報 wagered / won 則必填。')),
-    f('is_crypto', 'context', 'Boolean', 'suggested', false, D_CRYPTO),
-    f('end_reason', 'context', 'String', 'suggested', 'user_logout', tri('Session end reason: user_logout / timeout / forced_logout / unknown.', '会话结束原因：user_logout / timeout / forced_logout / unknown。', '工作階段結束原因：user_logout / timeout / forced_logout / unknown。')),
   ]),
-  def('vip_tier_changed', 'igaming', 'user_lifecycle', [
-    f('new_tier', 'context', 'String', 'required', 'gold', tri('Current tier (e.g. gold, vip_1).', '当前等级（如 gold、vip_1）。', '當前等級（如 gold、vip_1）。')),
-    f('previous_tier', 'context', 'String', 'suggested', 'silver', tri('Tier before this change.', '本次变更前的等级。', '本次變更前的等級。')),
-    f('direction', 'context', 'String', 'required', 'upgrade', tri('Direction of the change.', '变更方向。', '變更方向。'), { enumValues: ['upgrade', 'downgrade', 'lateral'] }),
-    f('trigger', 'context', 'String', 'suggested', 'lifetime_deposits', tri('What triggered the change.', '变更触发来源。', '變更觸發來源。'), { enumValues: ['lifetime_deposits', 'monthly_wagering', 'loyalty_points', 'manual_admin', 'tier_review', 'other'] }),
-  ]),
-  def('kyc_completed', 'igaming', 'verification_consent', [
-    f('kyc_level', 'context', 'String', 'required', 'enhanced', tri('KYC level reached.', '达到的 KYC 等级。', '達到的 KYC 等級。'), { enumValues: ['basic', 'enhanced', 'full'] }),
-    f('jurisdiction', 'context', 'String', 'required', 'BR', tri('ISO 3166-1 country code.', 'ISO 3166-1 国家代码。', 'ISO 3166-1 國家代碼。')),
-    f('verification_method', 'context', 'String', 'required', 'id_document', tri('Verification method used.', '所用验证方式。', '所用驗證方式。'), { enumValues: ['id_document', 'video', 'sms_otp', 'address_proof', 'bank_verification'] }),
-    f('time_to_complete_minutes', 'context', 'Number', 'suggested', 30, tri('Minutes from register to this event.', '从 register 到本事件的分钟数。', '從 register 到本事件的分鐘數。')),
-  ]),
-  def('kyc_rejected', 'igaming', 'verification_consent', [
-    f('kyc_level', 'context', 'String', 'required', 'enhanced', tri('KYC level attempted.', '尝试的 KYC 等级。', '嘗試的 KYC 等級。'), { enumValues: ['basic', 'enhanced', 'full'] }),
-    f('jurisdiction', 'context', 'String', 'required', 'BR', tri('ISO 3166-1 country code.', 'ISO 3166-1 国家代码。', 'ISO 3166-1 國家代碼。')),
-    f('rejection_reason', 'context', 'String', 'required', 'document_invalid', tri('Why KYC was rejected.', 'KYC 被拒原因。', 'KYC 被拒原因。'), { enumValues: ['document_invalid', 'face_mismatch', 'sanctions_hit', 'underage', 'duplicate', 'other', 'document_unreadable', 'document_expired', 'name_mismatch', 'age_restriction', 'suspected_fraud'] }),
-    f('verification_method', 'context', 'String', 'suggested', 'id_document', tri('Verification method attempted.', '尝试的验证方式。', '嘗試的驗證方式。')),
-    f('time_to_reject_minutes', 'context', 'Number', 'suggested', 45, tri('Minutes from register to this event.', '从 register 到本事件的分钟数。', '從 register 到本事件的分鐘數。')),
-  ]),
-  def('account_blocked', 'igaming', 'verification_consent', [
-    f('block_reason', 'context', 'String', 'required', 'fraud',
-      tri('Why the account was blocked.', '账户被封禁的原因。', '帳戶被封鎖的原因。'), { enumValues: ['fraud', 'bonus_abuse', 'multi_account', 'self_exclusion', 'compliance', 'payment_chargeback', 'other'] }),
-    f('block_duration', 'context', 'String', 'suggested', 'temporary',
-      tri('Block duration class.', '封禁时长类型。', '封鎖時長類型。'), { enumValues: ['permanent', 'temporary', 'under_review'] }),
-    f('expected_unblock_at', 'context', 'Number', 'suggested', 1718880000000,
-      tri('UTC ms; for temporary blocks.', 'UTC 毫秒；用于临时封禁。', 'UTC 毫秒；用於臨時封鎖。')),
-  ]),
-  def('account_unblocked', 'igaming', 'verification_consent', [
-    f('unblock_reason', 'context', 'String', 'required', 'review_passed',
-      tri('Why the account was unblocked. Prefer cooldown_ended; temporary_expired is a deprecated alias.', '账户被解封的原因。建议用 cooldown_ended；temporary_expired 为已弃用的旧值。', '帳戶被解封的原因。建議用 cooldown_ended；temporary_expired 為已棄用的舊值。'), { enumValues: ['review_passed', 'appeal_approved', 'cooldown_ended', 'manual_admin', 'other', 'temporary_expired'] }),
-    f('previous_block_reason', 'context', 'String', 'suggested', 'fraud',
-      tri('Reason of the block being lifted.', '被解除的封禁原因。', '被解除的封鎖原因。')),
-  ]),
-  def('deposit_initiated', 'igaming', 'financial', [
-    f('transaction_id', 'context', 'String', 'required', 'txn_554433', tri('Payment order ID (PK; must match the later deposit / deposit_failed).', '支付订单 ID（主键；须与后续 deposit / deposit_failed 一致）。', '支付訂單 ID（主鍵；須與後續 deposit / deposit_failed 一致）。')),
-    f('amount', 'context', 'Number', 'required', 100.0, tri('Requested deposit amount.', '申请充值的金额。', '申請充值的金額。'), { monetary: true }),
-    f('currency', 'context', 'String', 'required', 'USD', D_CURRENCY),
-    f('is_crypto', 'context', 'Boolean', 'suggested', false, D_CRYPTO),
-    f('payment_method', 'context', 'String', 'suggested', 'pix', tri('Payment channel picked by the user, e.g. card_visa / usdt_trc20 / pix.', '用户所选支付渠道，如 card_visa / usdt_trc20 / pix。', '用戶所選支付渠道，如 card_visa / usdt_trc20 / pix。')),
-  ]),
-  def('deposit', 'igaming', 'financial', [
-    f('transaction_id', 'context', 'String', 'required', 'txn_554433', D_TXN),
-    f('amount', 'context', 'Number', 'required', 100.0, tri('Deposit amount.', '充值金额。', '充值金額。'), { monetary: true }),
-    f('currency', 'context', 'String', 'required', 'USD', D_CURRENCY),
-    f('is_crypto', 'context', 'Boolean', 'suggested', false, D_CRYPTO),
-    f('payment_method', 'context', 'String', 'suggested', 'pix', tri('e.g. card_visa / usdt_trc20 / pix.', '如 card_visa / usdt_trc20 / pix。', '如 card_visa / usdt_trc20 / pix。')),
-  ]),
-  def('deposit_failed', 'igaming', 'financial', [
-    f('transaction_id', 'context', 'String', 'required', 'txn_554434', tri('Attempt ID (PK, for dedup).', '尝试 ID（主键，用于去重）。', '嘗試 ID（主鍵，用於去重）。')),
-    f('attempted_amount', 'context', 'Number', 'required', 100.0, tri('Attempted deposit amount.', '尝试充值的金额。', '嘗試充值的金額。'), { monetary: true }),
-    f('currency', 'context', 'String', 'required', 'USD', D_CURRENCY2),
-    f('payment_method', 'context', 'String', 'required', 'card_visa', tri('Payment method attempted.', '尝试的支付方式。', '嘗試的支付方式。')),
-    f('failure_reason', 'context', 'String', 'required', 'insufficient_funds', tri('Why the deposit failed.', '充值失败原因。', '充值失敗原因。'), { enumValues: ['insufficient_funds', 'declined_by_issuer', 'network_error', 'fraud_blocked', 'amount_limit', 'unknown'] }),
-    f('is_crypto', 'context', 'Boolean', 'suggested', false, tri('true for crypto attempt.', '加密货币尝试为 true。', '加密貨幣嘗試為 true。')),
-  ]),
-  def('withdraw', 'igaming', 'financial', [
-    f('transaction_id', 'context', 'String', 'required', 'txn_667788', D_TXN),
-    f('amount', 'context', 'Number', 'required', 50.0, tri('Withdrawal amount.', '提现金额。', '提現金額。'), { monetary: true }),
-    f('currency', 'context', 'String', 'required', 'USD', D_CURRENCY2),
-    f('is_crypto', 'context', 'Boolean', 'suggested', false, D_CRYPTO),
-  ]),
-  def('withdraw_rejected', 'igaming', 'financial', [
-    f('currency', 'context', 'String', 'required', 'USD', tri('ISO 4217 fiat currency.', 'ISO 4217 法币。', 'ISO 4217 法幣。')),
-    f('transaction_id', 'context', 'String', 'required', 'withdrawal_2345', tri('Original rejected withdrawal request ID. Reuse it on retries.', '被拒绝的原始提款申请 ID，重试时保持不变。', '遭拒絕的原始提款申請 ID，重試時保持不變。')),
-    f('amount', 'context', 'Number', 'required', 50, tri('Amount requested.', '申请提款金额。', '申請提款金額。'), { monetary: true }),
-    f('withdrawal_method', 'context', 'String', 'required', 'bank_transfer', tri('Requested payment method.', '申请的提款方式。', '申請的提款方式。'), { enumValues: ['card', 'bank_transfer', 'ewallet', 'crypto', 'voucher', 'other'] }),
-    f('rejection_reason', 'context', 'String', 'required', 'wagering_not_met', tri('Final rejection reason. Use manual_review only after rejection.', '最终拒绝原因。仅在已拒绝后使用 manual_review。', '最終拒絕原因。僅在已拒絕後使用 manual_review。'), { enumValues: ['bonus_terms_violation', 'wagering_not_met', 'multi_account', 'suspected_fraud', 'kyc_required', 'payment_risk', 'aml_flag', 'manual_review', 'other'] }),
-    f('rejection_source', 'context', 'String', 'optional', 'operations', tri('System or team that reported the rejection.', '报告拒绝的系统或团队。', '回報拒絕的系統或團隊。'), { enumValues: ['risk_engine', 'operations', 'payment_provider', 'other'] }),
-  ], base('withdraw_rejected', 'required', 'required', tri('End-user IP from the original withdrawal request.', '原始提款申请的终端用户 IP。', '原始提款申請的終端用戶 IP。'))),
   def('bet', 'igaming', 'gaming', [
+    userAgent,
     f('transaction_id', 'context', 'String', 'required', 'bet_554433', tri('Unique bet / ticket ID (PK).', '唯一投注/票据 ID（主键）。', '唯一投注/票據 ID（主鍵）。')),
     f('game_type', 'context', 'String', 'required', 'slot', tri('Canonical game type.', '规范化游戏类型。', '規範化遊戲類型。'), { enumValues: ['slot', 'live_casino', 'sportsbook', 'fishing', 'table_games', 'poker', 'lottery', 'esports', 'crash'] }),
     f('game_provider', 'context', 'String', 'required', 'Pragmatic Play', tri('Game provider.', '游戏提供商。', '遊戲提供商。')),
-    f('game_name', 'context', 'String', 'suggested', 'Sweet Bonanza', tri('Specific game title.', '具体游戏名称。', '具體遊戲名稱。')),
     f('amount', 'context', 'Number', 'required', 100.0, tri('Total stake.', '总投注额。', '總投注額。'), { monetary: true }),
-    f('currency', 'context', 'String', 'required', 'USD', D_CURRENCY2),
-    f('cash_bet_amount', 'context', 'Number', 'suggested', 100.0, tri('Cash portion of stake.', '投注中的现金部分。', '投注中的現金部分。')),
-    f('bonus_bet_amount', 'context', 'Number', 'suggested', 0, tri('Bonus portion of stake.', '投注中的奖金部分。', '投注中的獎金部分。')),
+    f('currency', 'context', 'String', 'required', 'USD', tri('Original stake currency. Use an ISO 4217 code or crypto symbol.', '原投注币种，使用 ISO 4217 代码或加密货币符号。', '原投注幣別，使用 ISO 4217 代碼或加密貨幣符號。')),
     f('bet_result', 'context', 'String', 'required', 'win', tri('Settlement outcome.', '结算结果。', '結算結果。'), { enumValues: ['win', 'loss'] }),
     f('bet_result_amount', 'context', 'Number', 'required', 90.0, tri('Net outcome (positive = win, negative = loss).', '净结果（正=赢，负=输）。', '淨結果（正=贏，負=輸）。'), { monetary: true }),
-    f('ticket_type', 'context', 'String', 'suggested', 'single', tri('Sportsbook ticket type.', '体育博彩票据类型。', '體育博彩票據類型。'), { enumValues: ['single', 'multi', 'system'] }),
-    f('is_live', 'context', 'Boolean', 'suggested', false, tri('Sportsbook in-play bet.', '体育走地（滚球）投注。', '體育走地（滾球）投注。')),
     f('is_free', 'context', 'Boolean', 'suggested', false, tri('Free-bet token (excluded from LTV).', '免费投注券（不计入 LTV）。', '免費投注券（不計入 LTV）。')),
     f('is_crypto', 'context', 'Boolean', 'suggested', false, D_CRYPTO),
   ], base('bet', 'required', 'suggested')),
+  {
+    ...def('lottery_ticket_settled', 'igaming', 'gaming', [
+      f('user_agent', 'context', 'String', 'suggested', 'Mozilla/5.0', D_UA),
+      f('transaction_id', 'context', 'String', 'required', 'lottery_purchase_001',
+        tri('Same transaction ID as the original purchase.', '使用原始购票交易的 ID。', '使用原始購票交易的 ID。')),
+      f('amount', 'context', 'Number', 'required', 100,
+        tri('Original purchase amount.', '原始购票金额。', '原始購票金額。'), { monetary: true }),
+      f('currency', 'context', 'String', 'required', 'INR',
+        tri('Original purchase currency.', '原始购票币种。', '原始購票幣別。')),
+      f('result_amount', 'context', 'Number', 'required', -100,
+        tri('Signed net result in the original purchase currency. Positive means gain and negative means loss.', '以原始购票币种计的玩家净结算额。正数表示获利，负数表示亏损。', '以原始購票幣別計的玩家淨結算額。正數表示獲利，負數表示虧損。'), { monetary: true }),
+      f('lottery_name', 'context', 'String', 'required', '1 Minute Lottery',
+        tri('Lottery product name.', '彩票产品名称。', '彩票產品名稱。')),
+    ], base('lottery_ticket_settled', 'required', 'suggested')),
+    description: tri(
+      'Strongly suggested for LOTTE lottery products. Send after the result is final and the purchase is fully settled, including purchases with no winnings. A stable account ID is required.',
+      '强烈建议 LOTTE 彩票产品接入。开奖结果确认且购票交易完成结算后发送，未中奖的交易也要发送。必须提供稳定的账号 ID。',
+      '強烈建議 LOTTE 彩票產品接入。開獎結果確認且購票交易完成結算後發送，未中獎的交易也要發送。必須提供穩定的帳戶 ID。',
+    ),
+  },
   def('bonus_claimed', 'igaming', 'bonus_lifecycle', [
     f('currency', 'context', 'String', 'required', 'USD', tri('ISO 4217 fiat currency.', 'ISO 4217 法币。', 'ISO 4217 法幣。')),
     f('bonus_id', 'context', 'String', 'required', 'bns_9', tri('ID of the individual credited bonus.', '实际入账的单笔奖金 ID。', '實際入帳的單筆獎金 ID。')),
-    f('bonus_type', 'context', 'String', 'required', 'deposit_match', tri('Type of bonus credited.', '实际入账的奖金类型。', '實際入帳的獎金類型。'), { enumValues: ['welcome', 'deposit_match', 'no_deposit', 'free_spins', 'cashback', 'reload', 'referral', 'vip', 'other'] }),
+    f('bonus_type', 'context', 'String', 'suggested', 'deposit_match', tri('Type of bonus credited.', '实际入账的奖金类型。', '實際入帳的獎金類型。'), { enumValues: ['welcome', 'deposit_match', 'no_deposit', 'free_spins', 'cashback', 'reload', 'referral', 'vip', 'other'] }),
     f('bonus_value_granted', 'context', 'Number', 'required', 50, tri('Value actually credited.', '实际入账金额。', '實際入帳金額。'), { monetary: true }),
     f('wagering_requirement', 'context', 'Number', 'optional', 1500, tri('Eligible-wagering target calculated under the bonus terms. Required if applicable.', '按奖金条款计算的有效流水目标，适用时必填。', '按獎金條款計算的有效流水目標，適用時必填。')),
     f('wagering_multiplier', 'context', 'Number', 'optional', 30, tri('Multiplier in the bonus terms.', '奖金条款中的流水倍数。', '獎金條款中的流水倍數。')),
@@ -315,5 +287,5 @@ export const s2sV3Events: EventDef[] = [
     f('deposit_amount', 'context', 'Number', 'optional', 100, tri('Amount of the successful deposit that triggered this bonus.', '触发本次奖金的成功充值金额。', '觸發本次獎金的成功充值金額。'), { monetary: true }),
   ]),
   // Crypto event names may overlap iGaming; preserve their preset-specific fields.
-  ...cryptoEvents.map(event => ({ ...event, fields: [...base(event.name), ...event.fields] })),
+  ...cryptoEvents.map(event => ({ ...event, fields: [...base(event.name), userAgent, ...event.fields] })),
 ]
