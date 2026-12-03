@@ -42,7 +42,7 @@ Web 追蹤器在訪客的瀏覽器中執行。要了解*用戶從哪裡來*，�
 **以下情況使用 S2S：**
 
 - 充值、提款，以及任何附帶金額的事件
-- 由後端而非瀏覽器確認的事件 — KYC、帳戶狀態、獎金
+- 由後端確認的事件，如 Crypto 的 KYC 和 iGaming 的獎金入帳
 - 任何準確性比便利性更重要的事件
 
 ::: info S2S 不能取代 Web 追蹤器
@@ -59,7 +59,7 @@ S2S 分為兩個檔位。它們**不是兩個產品，也不是兩個端點** �
 
 | | **Basic** | **Full** |
 | --- | --- | --- |
-| **你發送的事件** | 2 個必填、2 個建議 | 完整目錄 — 24 個事件 |
+| **你發送的事件** | 2 個必填、2 個建議 | 產品的有效事件目錄 |
 | **必填** | `register` · `deposit` | Basic 的全部事件，加上目錄中的其餘事件 |
 | **建議** | `login` · `deposit_initiated` | — |
 | **可統計的內容** | 註冊、首存 | 玩家生命週期的每個階段 |
@@ -111,12 +111,10 @@ FTD 是**我們看到的**最早一筆充值，而不是實際存在的最早一
 
 ### Full 增加的內容 {#what-full-adds}
 
-目錄中的其餘事件 — 驗證、帳戶狀態、提款、投注以及完整的獎金
+目錄中的其餘事件包括驗證、提款、投注以及完整的獎金
 生命週期。每個事件名稱參閱 [7. 事件目錄](#_7-the-event-catalog)。
 
-`bet` 是最重要的一個：**它是唯一攜帶玩家價值的事件**，且其他
-追蹤方式都無法發送它。沒有 `bet`，預測 LTV 和流失模型就沒有可建模的
-資料。
+`bet` 提供用於預測 LTV 和流失的玩家活動資料。LOTTE 彩票產品使用 `lottery_ticket_settled` 回傳購票結算結果。
 
 ::: info 從 Basic 升級到 Full 沒有任何成本
 無需遷移，也沒有開關要切換。你發送更多事件，它們就開始送達。已統計的
@@ -148,7 +146,7 @@ FTD 是**我們看到的**最早一筆充值，而不是實際存在的最早一
 | **原生取得廣告歸因** | 是 | 僅當你傳入 `click_id` 時 |
 | **會被廣告攔截器攔截** | 可能 | 否 |
 | **收入資料的權威來源** | 否 | 是 |
-| **典型事件** | `page_view`、`register`、`login`、`deposit`、`enter_game` | Standard + iGaming 預設集共 24 個事件 |
+| **典型事件** | `page_view`、`register`、`login`、`deposit`、`enter_game` | 標準事件和適用於產品的行業事件 |
 | **憑證** | 追蹤器 ID（`TRA-AWP-…`） | API Key（`rs-…`） |
 | **設定工作量** | 約 45 分鐘 | 約 1–2 天 |
 
@@ -178,9 +176,7 @@ FTD 是**我們看到的**最早一筆充值，而不是實際存在的最早一
   [追蹤概述 → 建立你的產品](/hk/tracking/overview#_1-create-your-product)
 - ✅ 可在後台存取 **Product**（Admin/Master，或具有 Product 權限的角色）
 - ✅ 能夠發出對外 HTTPS POST 請求的後端
-- ✅ **已為你的產品啟用 iGaming 預設集**（如果你要發送 `deposit` 或任何其他
-  iGaming 事件）— 請與你的客戶經理確認（參閱
-  [7. 事件目錄](#_7-the-event-catalog)）
+- ✅ 如果發送行業事件，確認產品的市場類別和可用預設集。參閱 [7. 事件目錄](#_7-the-event-catalog)。
 
 ### 5.2 開啟 S2S 面板 {#_5-2-open-the-s2s-panel}
 
@@ -285,38 +281,36 @@ S2S 事件一併發送。參閱
 
 **⭑ 標記的是四個 [Basic](#_2-two-tiers-basic-and-full) 事件。** 其餘均屬於 Full。
 
-### Standard 預設集（9 個事件） {#standard-preset-9-events}
+### Standard 預設集 {#standard-preset-9-events}
 
 | 分組 | 事件 |
 | --- | --- |
 | 用戶生命週期 | **⭑ `register`** · ⭑ `login` |
-| 驗證與授權 | `email_verified`, `phone_verified`, `marketing_consent_updated` |
-| 應用生命週期 | `app_install`, `app_open`, `app_uninstall`, `push_permission_updated` |
-
-### iGaming 預設集 {#igaming-preset-15-events}
-
-| 分組 | 事件 |
-| --- | --- |
-| 用戶生命週期 | `session_ended`, `vip_tier_changed` |
-| 驗證與授權 | `kyc_completed`, `kyc_rejected`, `account_blocked`, `account_unblocked` |
-| 資金 | ⭑ `deposit_initiated` · **⭑ `deposit`** · `deposit_failed`, `withdraw`, `withdraw_rejected` |
-| 遊戲 | `bet` |
-| 獎金生命週期 | `bonus_claimed` |
+| 驗證與授權 | `email_verified`, `phone_verified` |
+| 應用生命週期 | `app_install`, `app_open` |
+| 資金 | ⭑ [`deposit_initiated`](/hk/tracking/events/events-standard#deposit-initiated) · **⭑ [`deposit`](/hk/tracking/events/events-standard#deposit)** · `deposit_failed`, `withdraw`, `withdraw_rejected` |
 
 **關於 `deposit_initiated`** — 玩家已發起但尚未結算的充值。它能告訴
 你玩家在收銀台的哪一步流失。`context.transaction_id` 為**必填**，且必須
 與後續 `deposit` 或 `deposit_failed` 上的 `transaction_id` 一致，這樣才能將這次嘗試與其
 結果關聯起來。
 
+### iGaming 預設集 {#igaming-preset-15-events}
+
+| 分組 | 事件 |
+| --- | --- |
+| 用戶生命週期 | `session_ended` |
+| 遊戲 | `bet`, [`lottery_ticket_settled`](/hk/tracking/events/events-igaming#lottery-ticket-settled) |
+| 獎金生命週期 | `bonus_claimed` |
+
 ::: tip 加入事件的順序
 從四個 Basic 事件開始。然後是 `withdraw` 和 `bet` — 這兩個事件讓你從 ROAS 走向
-真實的玩家價值。驗證類和獎金類事件放在最後；它們能讓預測 LTV、流失模型和
-Bonus Engine 更精準，但起步階段沒有任何功能依賴它們。
+真實的玩家價值。完成基礎接入後，再按需要加入獎金事件。
 :::
 
 ### Crypto 預設
 
-Crypto 市場類別啟用 `crypto` 預設集：`vip_tier_changed`、`kyc_completed`、`kyc_rejected`、`deposit`、`withdraw`、`trade`、`trade_daily_summary` 和 `reward_claimed`。與 iGaming 同名的事件可能有不同欄位。欄位和互動範例請參見 [Crypto 事件](/hk/tracking/events/events-crypto)。
+Crypto 市場類別啟用 `crypto` 預設集，其中包括 `kyc_completed`、`kyc_rejected`、`trade`、`trade_daily_summary` 和 `reward_claimed`。欄位和互動範例請參見 [Crypto 事件](/hk/tracking/events/events-crypto)。
 
 每個事件的欄位層級定義：
 [標準事件](/hk/tracking/events/events-standard) · [iGaming 事件](/hk/tracking/events/events-igaming) · [Crypto 事件](/hk/tracking/events/events-crypto)

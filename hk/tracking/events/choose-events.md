@@ -22,7 +22,7 @@ description: 選擇通過 S2S v3 或 Partner Postback v2 衡量的業務事件�
 
 ## 2. 確認產品類別和事件定義 {#_2-check-the-product-category-and-contract}
 
-先檢查[事件可用性](/hk/tracking/events/catalog-validation)，再檢視對應的[標準](/hk/tracking/events/events-standard)、[iGaming](/hk/tracking/events/events-igaming)或 [Crypto](/hk/tracking/events/events-crypto) 定義。不同類別的同名事件（如 `deposit`）可能有不同要求，以當前產品的有效定義為準。
+先檢查[事件可用性](/hk/tracking/events/catalog-validation)。充值和提款使用[標準資金事件](/hk/tracking/events/events-standard#financial)的定義，行業專屬事件見 [iGaming](/hk/tracking/events/events-igaming) 和 [Crypto](/hk/tracking/events/events-crypto)。
 
 ## 3. 確認欄位來源 {#_3-confirm-who-supplies-every-field}
 

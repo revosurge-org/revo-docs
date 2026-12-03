@@ -1,6 +1,6 @@
 ---
 title: "iGaming events"
-description: "iGaming financial, gaming and bonus events with field definitions and S2S and Postback examples."
+description: "iGaming player lifecycle, gaming and bonus events with field definitions and S2S and Postback examples."
 ---
 
 # iGaming events
@@ -8,12 +8,12 @@ description: "iGaming financial, gaming and bonus events with field definitions 
 
 **Audience:** Engineers, technical integrators for iGaming products
 
-iGaming events (the `igaming` preset) cover the gaming vertical: extended user lifecycle, KYC & account status, financial, gaming, and bonus lifecycle.
+iGaming events (the `igaming` preset) cover the gaming vertical: extended user lifecycle, gaming, and bonus lifecycle.
 
 > Note:
 > iGaming is an **industry preset enabled by your Product’s market category**. Set the Product’s market category to iGaming to enable the corresponding industry events. See [Event catalog & validation](/en/tracking/events/catalog-validation).
 
-S2S v3 and Partner Postback v2 share these event definitions. Every event also carries the [base properties](/en/tracking/events/common-fields) (event name, occurrence time, usable identity and applicable end-user IP). The tables below list **only the fields specific to each event**. Monetary fields on existing events use the accompanying `currency` and `is_crypto` fields.
+S2S v3 and Partner Postback v2 share these event definitions. Every event also carries the [base properties](/en/tracking/events/common-fields) (event name, occurrence time, usable identity and applicable end-user IP). The tables below show event-specific fields and applicable shared-field requirements. Monetary fields on existing events use the accompanying `currency` and `is_crypto` fields.
 
 <script setup>
 import { s2sV3Events } from '../../../.vitepress/theme/data/s2s-v3-events'
@@ -29,137 +29,36 @@ Pick an event to preview its fields and copy an S2S JSON or cURL example.
 
 ### `session_ended`
 
-Session length is a strong player-level churn predictor.
+**Event requirement · Suggested**
 
-| Field | Type | Requirement | Description |
-|-------|------|-------------|-------------|
-| `context.session_id` | String | **Required** | Unique session ID. |
-| `context.session_start_at` | Number | **Required** | Session start, UTC ms. |
-| `context.duration_minutes` | Number | **Required** | Total session length (minutes). |
-| `context.total_wagered` | Number | Suggested | Total wagered in session. |
-| `context.total_won` | Number | Suggested | Total won in session. |
-| `context.bet_count` | Number | Suggested | Number of bets in session. |
-| `context.currency` | String | Suggested | Required if `total_wagered` / `total_won` is sent. |
-| `context.is_crypto` | Boolean | Suggested | `true` if crypto-denominated. |
-| `context.end_reason` | String | Suggested | One of `user_logout` · `timeout` · `forced_logout` · `unknown`. |
-
-### `vip_tier_changed`
-
-A downgrade is a strong churn signal. For an initial tier, use `direction: upgrade`.
-
-| Field | Type | Requirement | Description |
-|-------|------|-------------|-------------|
-| `context.new_tier` | String | **Required** | Current tier (e.g. `gold`, `vip_1`). |
-| `context.previous_tier` | String | Suggested | Tier before this change. |
-| `context.direction` | String | **Required** | One of `upgrade` · `downgrade` · `lateral`. |
-| `context.trigger` | String | Suggested | One of `lifetime_deposits` · `monthly_wagering` · `loyalty_points` · `manual_admin` · `tier_review` · `other`. |
-
-## Verification & Consent
-
-### `kyc_completed`
-
-Fire once per level for multi-level KYC.
-
-| Field | Type | Requirement | Description |
-|-------|------|-------------|-------------|
-| `context.kyc_level` | String | **Required** | One of `basic` · `enhanced` · `full`. |
-| `context.jurisdiction` | String | **Required** | ISO 3166-1 country code (e.g. `BR`, `IN`, `PH`). |
-| `context.verification_method` | String | **Required** | One of `id_document` · `video` · `sms_otp` · `address_proof` · `bank_verification`. |
-| `context.time_to_complete_minutes` | Number | Suggested | Minutes from `register` to this event. |
-
-### `kyc_rejected`
-
-Counterpart to `kyc_completed`; for KYC funnel / rejection-rate diagnostics.
-
-| Field | Type | Requirement | Description |
-|-------|------|-------------|-------------|
-| `context.kyc_level` | String | **Required** | One of `basic` · `enhanced` · `full`. |
-| `context.jurisdiction` | String | **Required** | ISO 3166-1 country code. |
-| `context.rejection_reason` | String | **Required** | One of `document_invalid` · `face_mismatch` · `sanctions_hit` · `underage` · `duplicate` · `document_unreadable` · `document_expired` · `name_mismatch` · `age_restriction` · `suspected_fraud` · `other`. |
-| `context.verification_method` | String | Suggested | Verification method attempted. |
-| `context.time_to_reject_minutes` | Number | Suggested | Minutes from `register` to this event. |
-
-### `account_blocked`
-
-Exclude blocked accounts from LTV / churn models.
-
-| Field | Type | Requirement | Description |
-|-------|------|-------------|-------------|
-| `context.block_reason` | String | **Required** | One of `fraud` · `bonus_abuse` · `multi_account` · `self_exclusion` · `compliance` · `payment_chargeback` · `other`. |
-| `context.block_duration` | String | Suggested | One of `permanent` · `temporary` · `under_review`. |
-| `context.expected_unblock_at` | Number | Suggested | UTC ms; for temporary blocks. |
-
-### `account_unblocked`
-
-| Field | Type | Requirement | Description |
-|-------|------|-------------|-------------|
-| `context.unblock_reason` | String | **Required** | Prefer `review_passed` · `appeal_approved` · `cooldown_ended` · `manual_admin` · `other`. (`temporary_expired` still accepted but deprecated.) |
-| `context.previous_block_reason` | String | Suggested | Reason of the block being lifted. |
-
-## Financial
-
-### `deposit_initiated`
-
-| Field | Type | Requirement | Description |
-|-------|------|-------------|-------------|
-| `context.transaction_id` | String | **Required** | Payment order ID (PK; must match the later `deposit` / `deposit_failed`). |
-| `context.amount` | Number | **Required** | Requested deposit amount (monetary). |
-| `context.currency` | String | **Required** | ISO 4217 (fiat) or crypto symbol. |
-| `context.is_crypto` | Boolean | Suggested | `true` for crypto. |
-| `context.payment_method` | String | Suggested | Payment channel picked by the user, e.g. `card_visa` · `usdt_trc20` · `pix`. |
-
-### `deposit`
-
-| Field | Type | Requirement | Description |
-|-------|------|-------------|-------------|
-| `context.transaction_id` | String | **Required** | Unique transaction ID (PK). |
-| `context.amount` | Number | **Required** | Deposit amount (monetary). |
-| `context.currency` | String | **Required** | ISO 4217 (fiat) or crypto symbol. |
-| `context.is_crypto` | Boolean | Suggested | `true` for crypto. |
-| `context.payment_method` | String | Suggested | e.g. `card_visa` · `usdt_trc20` · `pix`. |
-
-### `deposit_failed`
-
-Total deposit attempts = `deposit` + `deposit_failed`.
-
-| Field | Type | Requirement | Description |
-|-------|------|-------------|-------------|
-| `context.transaction_id` | String | **Required** | Attempt ID (PK, for dedup). |
-| `context.attempted_amount` | Number | **Required** | Attempted deposit amount (monetary). |
-| `context.currency` | String | **Required** | ISO 4217 or crypto symbol. |
-| `context.payment_method` | String | **Required** | Payment method attempted. |
-| `context.failure_reason` | String | **Required** | One of `insufficient_funds` · `declined_by_issuer` · `network_error` · `fraud_blocked` · `amount_limit` · `unknown`. |
-| `context.is_crypto` | Boolean | Suggested | `true` for crypto attempt. |
-
-### `withdraw`
-
-| Field | Type | Requirement | Description |
-|-------|------|-------------|-------------|
-| `context.transaction_id` | String | **Required** | Unique transaction ID (PK). |
-| `context.amount` | Number | **Required** | Withdrawal amount (monetary). |
-| `context.currency` | String | **Required** | ISO 4217 or crypto symbol. |
-| `context.is_crypto` | Boolean | Suggested | `true` for crypto. |
-
-### `withdraw_rejected`
-
-A withdrawal request is formally rejected. Do not send this event while the request is still pending review.
+Send when the session ends. Session duration can help predict player churn.
 
 | Field | Type | Requirement | Description |
 | --- | --- | --- | --- |
-| `context.currency` | String | **Required** | ISO 4217 fiat currency for all monetary values in this event. |
-| `context.transaction_id` | String | **Required** | Unique ID of the rejected withdrawal request in your system. Keep the same ID when retrying this event; use a new ID for a new withdrawal request. No preceding withdrawal event is required. |
-| `context.amount` | Number | **Required** | Rejected request amount, valued in `currency` |
-| `context.withdrawal_method` | String | **Required** | `card`, `bank_transfer`, `ewallet`, `crypto`, `voucher`, `other` |
-| `context.rejection_reason` | String | **Required** | `bonus_terms_violation`, `wagering_not_met`, `multi_account`, `suspected_fraud`, `kyc_required`, `payment_risk`, `aml_flag`, `manual_review`, `other`. Retain compatible values, but use manual_review only for an already rejected request whose reason is not yet classified; pending review must not emit this event |
-| `context.rejection_source` | String | **Optional** | `risk_engine`, `operations`, `payment_provider`, `other`; the source does not establish confirmed abuse |
+| `context.user_agent` | String | Suggested | End-user browser or device user agent. |
+| `context.session_id` | String | **Required** | Unique session identifier. |
+| `context.duration_minutes` | Number | **Required** | Session duration in minutes. |
 
-Use the same stable `identity.client_user_id` as your other account events. For `context.ip_address`, send the original withdrawal-request IP rather than the backend server IP. Resolve missing source data before integration; do not fabricate it.
+See the [S2S JSON and Postback v2 examples](#session-ended-example).
+
+## Financial
+
+<a id="deposit"></a>
+<a id="deposit-initiated"></a>
+<a id="deposit-failed"></a>
+<a id="withdraw"></a>
+<a id="withdraw-rejected"></a>
+<a id="withdraw-rejected-encoding-example"></a>
+
+The deposit and withdrawal events are defined in the [Standard financial events](/en/tracking/events/events-standard#financial). See the [rejected withdrawal example](/en/tracking/events/events-standard#withdraw-rejected-example).
 
 ## Gaming
 
 ### `bet`
 
-A single settled-bet event — the stake and its outcome are reported together via `bet_result` / `bet_result_amount`.
+**Event requirement · Strongly suggested**
+
+Send when the bet is settled. Report the total stake, the outcome, and the player's signed net result together.
 
 > Note:
 > For `bet`, `context.ip_address` is **downgraded to Suggested**, since bets often arrive from a game server without the end-user IP.
@@ -169,15 +68,11 @@ A single settled-bet event — the stake and its outcome are reported together v
 | `context.transaction_id` | String | **Required** | Unique bet / ticket ID (PK). |
 | `context.game_type` | String | **Required** | Canonical game type — see values below. |
 | `context.game_provider` | String | **Required** | e.g. `Pragmatic Play`, `Evolution Gaming`. |
-| `context.game_name` | String | Suggested | Specific game title (e.g. `Sweet Bonanza`). |
 | `context.amount` | Number | **Required** | Total stake (monetary). |
-| `context.currency` | String | **Required** | ISO 4217 or crypto symbol. |
-| `context.cash_bet_amount` | Number | Suggested | Cash portion of stake (for NGR / bonus-abuse). |
-| `context.bonus_bet_amount` | Number | Suggested | Bonus portion of stake. |
+| `context.currency` | String | **Required** | Original stake currency, as an ISO 4217 code or crypto symbol. |
 | `context.bet_result` | String | **Required** | One of `win` · `loss`. |
 | `context.bet_result_amount` | Number | **Required** | Net outcome — positive = win, negative = loss (monetary). |
-| `context.ticket_type` | String | Suggested | Sportsbook: `single` · `multi` · `system`. |
-| `context.is_live` | Boolean | Suggested | Sportsbook in-play bet. |
+| `context.user_agent` | String | Suggested | End-user browser or device User-Agent. |
 | `context.is_free` | Boolean | Suggested | Free-bet token (excluded from LTV). |
 | `context.is_crypto` | Boolean | Suggested | `true` for crypto. |
 
@@ -199,6 +94,26 @@ A single settled-bet event — the stake and its outcome are reported together v
 
 `game_type` is validated — send a canonical key or one of its listed aliases; unknown values are rejected.
 
+Use `win` or `loss` only for settled bets with that outcome. Confirm how to report voids, refunds, draws, and free bets with your integration team before sending them.
+
+See the [S2S JSON and Postback v2 examples](#bet-example).
+
+### `lottery_ticket_settled` {#lottery-ticket-settled}
+
+**Strongly suggested for LOTTE lottery products.** Send when the lottery result is final and the purchase is fully settled, including purchases with no winnings.
+
+Send the [common fields](/en/tracking/events/common-fields). A stable `identity.client_user_id` is required. `identity.anonymous_id` is optional and can help stitch events. `identity.click_id`, `context.ip_address` and `context.user_agent` are suggested. Use the actual end-user IP when available.
+
+| Field | Type | Requirement | Description |
+| --- | --- | --- | --- |
+| `context.transaction_id` | String | **Required** | Same transaction ID as the original purchase. |
+| `context.amount` | Number | **Required** | Original purchase amount. |
+| `context.currency` | String | **Required** | Original purchase currency. |
+| `context.result_amount` | Number | **Required** | Signed net result for the player in the original purchase currency. Positive means gain and negative means loss. |
+| `context.lottery_name` | String | **Required** | Lottery product name, such as `1 Minute Lottery`. |
+
+See the [S2S JSON example](#lottery-ticket-settled-encoding-example).
+
 <a id="bonus-lifecycle"></a>
 <a id="bonus-offered"></a>
 <a id="bonus-completed"></a>
@@ -216,7 +131,7 @@ A single bonus is successfully credited.
 | --- | --- | --- | --- |
 | `context.currency` | String | **Required** | ISO 4217 fiat currency for all monetary values in this event. |
 | `context.bonus_id` | String | **Required** | Individual credited bonus instance ID, not a campaign or template ID. |
-| `context.bonus_type` | String | **Required** | `welcome`, `deposit_match`, `no_deposit`, `free_spins`, `cashback`, `reload`, `referral`, `vip`, `other` |
+| `context.bonus_type` | String | Suggested | `welcome`, `deposit_match`, `no_deposit`, `free_spins`, `cashback`, `reload`, `referral`, `vip`, `other` |
 | `context.bonus_value_granted` | Number | **Required** | Value actually credited, not estimated potential winnings. For free spins, use the source's explicitly defined credited valuation; never encode an unknown value as 0 |
 | `context.wagering_requirement` | Number | **Optional** | Required when wagering requirements apply; use the eligible-wagering target calculated by the terms engine. Use 0 only when no requirement is confirmed, never for unknown requirements. Do not universally assume bonus value multiplied by a multiplier |
 | `context.wagering_multiplier` | Number | **Optional** | Describes the terms; the basis may be bonus-only, deposit plus bonus, or another amount. Not the sole source of truth |
@@ -233,6 +148,85 @@ Send this event when the bonus is actually credited, including an automatic gran
 ## Encoding examples
 
 Synthetic examples, not real advertiser data or a runtime validation result. Use actual occurrence times, identities and end-user IPs. Optional IDs are illustrative; do not fabricate missing values. Postback examples validate only (`dryrun=1`); use the confirmed origin and Connection credentials.
+
+### bet encoding example {#bet-example}
+
+::: code-group
+
+```json [S2S JSON]
+{
+  "event": "bet",
+  "timestamp": 1795651200000,
+  "identity": {
+    "client_user_id": "user_123",
+    "click_id": "RS_clk_example",
+    "anonymous_id": "anon_123"
+  },
+  "context": {
+    "ip_address": "192.0.2.1",
+    "user_agent": "Mozilla/5.0 (Linux; Android 14) ExampleApp/2.0",
+    "transaction_id": "bet_001",
+    "amount": 100,
+    "currency": "INR",
+    "bet_result": "loss",
+    "bet_result_amount": -100,
+    "game_type": "slot",
+    "game_provider": "example_provider",
+    "is_free": false,
+    "is_crypto": false
+  }
+}
+```
+
+```bash [Postback v2 query]
+curl --get "$MMP_ORIGIN/v2/pb/$CONNECTION_ID/events" \
+  --data-urlencode "k=$POSTBACK_KEY" \
+  --data-urlencode 'dryrun=1' \
+  --data-urlencode 'event_id=example-bet-001' \
+  --data-urlencode 'event=bet' \
+  --data-urlencode 'timestamp=1795651200000' \
+  --data-urlencode 'identity.client_user_id=user_123' \
+  --data-urlencode 'identity.click_id=RS_clk_example' \
+  --data-urlencode 'identity.anonymous_id=anon_123' \
+  --data-urlencode 'context.ip_address=192.0.2.1' \
+  --data-urlencode 'context.user_agent=Mozilla/5.0 (Linux; Android 14) ExampleApp/2.0' \
+  --data-urlencode 'context.transaction_id=bet_001' \
+  --data-urlencode 'context.amount=100' \
+  --data-urlencode 'context.currency=INR' \
+  --data-urlencode 'context.bet_result=loss' \
+  --data-urlencode 'context.bet_result_amount=-100' \
+  --data-urlencode 'context.game_type=slot' \
+  --data-urlencode 'context.game_provider=example_provider' \
+  --data-urlencode 'context.is_free=false' \
+  --data-urlencode 'context.is_crypto=false'
+```
+
+:::
+
+### lottery_ticket_settled S2S example {#lottery-ticket-settled-encoding-example}
+
+This purchase cost `100 INR` and had no winnings, so `result_amount` is `-100`.
+
+```json
+{
+  "event": "lottery_ticket_settled",
+  "timestamp": 1795737600000,
+  "identity": {
+    "client_user_id": "user_123",
+    "click_id": "RS_clk_example",
+    "anonymous_id": "anon_123"
+  },
+  "context": {
+    "ip_address": "192.0.2.1",
+    "user_agent": "Mozilla/5.0",
+    "transaction_id": "lottery_purchase_001",
+    "amount": 100,
+    "currency": "INR",
+    "result_amount": -100,
+    "lottery_name": "1 Minute Lottery"
+  }
+}
+```
 
 ### bonus_claimed encoding example
 
@@ -288,27 +282,24 @@ curl --get "$MMP_ORIGIN/v2/pb/$CONNECTION_ID/events" \
 
 :::
 
-### withdraw_rejected encoding example
+### session_ended encoding example {#session-ended-example}
 
 ::: code-group
 
 ```json [S2S JSON]
 {
-  "event": "withdraw_rejected",
-  "timestamp": 1793873880000,
+  "event": "session_ended",
+  "timestamp": 1795651200000,
   "identity": {
-    "client_user_id": "player_12345",
-    "click_id": "RS_clk_example_001",
-    "anonymous_id": "anon_example_001"
+    "client_user_id": "user_123",
+    "click_id": "RS_clk_example",
+    "anonymous_id": "anon_123"
   },
   "context": {
-    "ip_address": "203.0.113.10",
-    "currency": "USD",
-    "transaction_id": "wd_20261105_000123",
-    "amount": 62.4,
-    "withdrawal_method": "crypto",
-    "rejection_reason": "kyc_required",
-    "rejection_source": "operations"
+    "ip_address": "192.0.2.1",
+    "user_agent": "Mozilla/5.0 (Linux; Android 14) ExampleApp/2.0",
+    "session_id": "sess_001",
+    "duration_minutes": 60
   }
 }
 ```
@@ -317,19 +308,16 @@ curl --get "$MMP_ORIGIN/v2/pb/$CONNECTION_ID/events" \
 curl --get "$MMP_ORIGIN/v2/pb/$CONNECTION_ID/events" \
   --data-urlencode "k=$POSTBACK_KEY" \
   --data-urlencode 'dryrun=1' \
-  --data-urlencode 'event_id=example-withdraw_rejected-001' \
-  --data-urlencode 'event=withdraw_rejected' \
-  --data-urlencode 'timestamp=1793873880000' \
-  --data-urlencode 'identity.client_user_id=player_12345' \
-  --data-urlencode 'identity.click_id=RS_clk_example_001' \
-  --data-urlencode 'identity.anonymous_id=anon_example_001' \
-  --data-urlencode 'context.ip_address=203.0.113.10' \
-  --data-urlencode 'context.currency=USD' \
-  --data-urlencode 'context.transaction_id=wd_20261105_000123' \
-  --data-urlencode 'context.amount=62.4' \
-  --data-urlencode 'context.withdrawal_method=crypto' \
-  --data-urlencode 'context.rejection_reason=kyc_required' \
-  --data-urlencode 'context.rejection_source=operations'
+  --data-urlencode 'event_id=example-session_ended-001' \
+  --data-urlencode 'event=session_ended' \
+  --data-urlencode 'timestamp=1795651200000' \
+  --data-urlencode 'identity.client_user_id=user_123' \
+  --data-urlencode 'identity.click_id=RS_clk_example' \
+  --data-urlencode 'identity.anonymous_id=anon_123' \
+  --data-urlencode 'context.ip_address=192.0.2.1' \
+  --data-urlencode 'context.user_agent=Mozilla/5.0 (Linux; Android 14) ExampleApp/2.0' \
+  --data-urlencode 'context.session_id=sess_001' \
+  --data-urlencode 'context.duration_minutes=60'
 ```
 
 :::

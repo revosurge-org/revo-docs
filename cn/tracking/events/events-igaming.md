@@ -8,12 +8,12 @@ description: S2S v3 与 Partner Postback v2 共用的事件定义、字段表和
 
 **受众：** 面向 iGaming 产品的工程师、技术集成方
 
-iGaming 事件（`igaming` 预设）涵盖游戏垂直行业：扩展的用户生命周期、KYC 与账户状态、资金、游戏和奖金生命周期。
+iGaming 事件（`igaming` 预设）涵盖游戏垂直行业：扩展的用户生命周期、游戏和奖金生命周期。
 
 > [!IMPORTANT]
 > iGaming 预设由产品的市场类别启用。参见[事件目录与校验](./catalog-validation)。
 
-详见[通用字段与身份](/cn/tracking/events/common-fields)。以下表格列出各事件特有的字段。
+详见[通用字段与身份](/cn/tracking/events/common-fields)。以下表格列出事件专属字段和适用的通用字段要求。
 
 <script setup>
 import { s2sV3Events } from '../../../.vitepress/theme/data/s2s-v3-events'
@@ -29,135 +29,36 @@ import { s2sV3Events } from '../../../.vitepress/theme/data/s2s-v3-events'
 
 ### `session_ended`
 
-会话时长是一个强烈的玩家级流失预测指标。
+**接入要求 · 建议**
 
-| 字段 | 类型 | 要求 | 说明 |
-|-------|------|-------------|-------------|
-| `context.session_id` | String | **必填** | 唯一会话 ID。 |
-| `context.session_start_at` | Number | **必填** | 会话开始时间，UTC 毫秒。 |
-| `context.duration_minutes` | Number | **必填** | 会话总时长（分钟）。 |
-| `context.total_wagered` | Number | 建议 | 会话内总投注额。 |
-| `context.total_won` | Number | 建议 | 会话内总赢额。 |
-| `context.bet_count` | Number | 建议 | 会话内投注次数。 |
-| `context.currency` | String | 建议 | 若上报 `total_wagered` / `total_won` 则必填。 |
-| `context.is_crypto` | Boolean | 建议 | 加密货币计价为 `true`。 |
-| `context.end_reason` | String | 建议 | `user_logout` · `timeout` · `forced_logout` · `unknown` 之一。 |
-
-### `vip_tier_changed`
-
-降级是一个强烈的流失信号。对于初始等级，使用 `direction: upgrade`。
-
-| 字段 | 类型 | 要求 | 说明 |
-|-------|------|-------------|-------------|
-| `context.new_tier` | String | **必填** | 当前等级（例如 `gold`、`vip_1`）。 |
-| `context.previous_tier` | String | 建议 | 本次变更前的等级。 |
-| `context.direction` | String | **必填** | `upgrade` · `downgrade` · `lateral` 之一。 |
-| `context.trigger` | String | 建议 | `lifetime_deposits` · `monthly_wagering` · `loyalty_points` · `manual_admin` · `tier_review` · `other` 之一。 |
-
-## 验证与授权
-
-### `kyc_completed`
-
-对于多级 KYC，每个级别触发一次。
-
-| 字段 | 类型 | 要求 | 说明 |
-|-------|------|-------------|-------------|
-| `context.kyc_level` | String | **必填** | `basic` · `enhanced` · `full` 之一。 |
-| `context.jurisdiction` | String | **必填** | ISO 3166-1 国家代码（例如 `BR`、`IN`、`PH`）。 |
-| `context.verification_method` | String | **必填** | `id_document` · `video` · `sms_otp` · `address_proof` · `bank_verification` 之一。 |
-| `context.time_to_complete_minutes` | Number | 建议 | 从 `register` 到本事件的分钟数。 |
-
-### `kyc_rejected`
-
-`kyc_completed` 的对应事件；用于 KYC 漏斗/拒绝率诊断。
-
-| 字段 | 类型 | 要求 | 说明 |
-|-------|------|-------------|-------------|
-| `context.kyc_level` | String | **必填** | `basic` · `enhanced` · `full` 之一。 |
-| `context.jurisdiction` | String | **必填** | ISO 3166-1 国家代码。 |
-| `context.rejection_reason` | String | **必填** | `document_invalid` · `face_mismatch` · `sanctions_hit` · `underage` · `duplicate` · `document_unreadable` · `document_expired` · `name_mismatch` · `age_restriction` · `suspected_fraud` · `other` 之一。 |
-| `context.verification_method` | String | 建议 | 尝试的验证方式。 |
-| `context.time_to_reject_minutes` | Number | 建议 | 从 `register` 到本事件的分钟数。 |
-
-### `account_blocked`
-
-将被封禁的账户从 LTV / 流失模型中排除。
-
-| 字段 | 类型 | 要求 | 说明 |
-|-------|------|-------------|-------------|
-| `context.block_reason` | String | **必填** | `fraud` · `bonus_abuse` · `multi_account` · `self_exclusion` · `compliance` · `payment_chargeback` · `other` 之一。 |
-| `context.block_duration` | String | 建议 | `permanent` · `temporary` · `under_review` 之一。 |
-| `context.expected_unblock_at` | Number | 建议 | UTC 毫秒；用于临时封禁。 |
-
-### `account_unblocked`
-
-| 字段 | 类型 | 要求 | 说明 |
-|-------|------|-------------|-------------|
-| `context.unblock_reason` | String | **必填** | 建议用 `review_passed` · `appeal_approved` · `cooldown_ended` · `manual_admin` · `other`。（`temporary_expired` 仍接受但已弃用。） |
-| `context.previous_block_reason` | String | 建议 | 被解除的封禁的原因。 |
-
-## 资金
-
-### `deposit_initiated`
-
-| 字段 | 类型 | 要求 | 说明 |
-|-------|------|-------------|-------------|
-| `context.transaction_id` | String | **必填** | 支付订单 ID（主键；须与后续 `deposit` / `deposit_failed` 一致）。 |
-| `context.amount` | Number | **必填** | 申请充值的金额（货币）。 |
-| `context.currency` | String | **必填** | ISO 4217（法币）或加密货币符号。 |
-| `context.is_crypto` | Boolean | 建议 | 加密货币为 `true`。 |
-| `context.payment_method` | String | 建议 | 用户所选支付渠道，例如 `card_visa` · `usdt_trc20` · `pix`。 |
-
-### `deposit`
-
-| 字段 | 类型 | 要求 | 说明 |
-|-------|------|-------------|-------------|
-| `context.transaction_id` | String | **必填** | 唯一交易 ID（主键）。 |
-| `context.amount` | Number | **必填** | 充值金额（货币）。 |
-| `context.currency` | String | **必填** | ISO 4217（法币）或加密货币符号。 |
-| `context.is_crypto` | Boolean | 建议 | 加密货币为 `true`。 |
-| `context.payment_method` | String | 建议 | 例如 `card_visa` · `usdt_trc20` · `pix`。 |
-
-### `deposit_failed`
-
-总充值尝试次数 = `deposit` + `deposit_failed`。
-
-| 字段 | 类型 | 要求 | 说明 |
-|-------|------|-------------|-------------|
-| `context.transaction_id` | String | **必填** | 尝试 ID（主键，用于去重）。 |
-| `context.attempted_amount` | Number | **必填** | 尝试的充值金额（货币）。 |
-| `context.currency` | String | **必填** | ISO 4217 或加密货币符号。 |
-| `context.payment_method` | String | **必填** | 尝试的支付方式。 |
-| `context.failure_reason` | String | **必填** | `insufficient_funds` · `declined_by_issuer` · `network_error` · `fraud_blocked` · `amount_limit` · `unknown` 之一。 |
-| `context.is_crypto` | Boolean | 建议 | 加密货币尝试为 `true`。 |
-
-### `withdraw`
-
-| 字段 | 类型 | 要求 | 说明 |
-|-------|------|-------------|-------------|
-| `context.transaction_id` | String | **必填** | 唯一交易 ID（主键）。 |
-| `context.amount` | Number | **必填** | 提现金额（货币）。 |
-| `context.currency` | String | **必填** | ISO 4217 或加密货币符号。 |
-| `context.is_crypto` | Boolean | 建议 | 加密货币为 `true`。 |
-
-### `withdraw_rejected`
-
-提款申请正式被拒绝时发送。仍在审核的申请无需发送。使用该账户其他事件的 `identity.client_user_id`，并提供原始申请的终端用户 `context.ip_address`。
+会话结束时发送。会话时长可用于预测玩家流失。
 
 | 字段 | 类型 | 要求 | 说明 |
 | --- | --- | --- | --- |
-| `context.currency` | String | **必填** | ISO 4217 法币代码，适用于本事件的所有金额。 |
-| `context.transaction_id` | String | **必填** | 被拒绝的原始提款申请 ID。重试保持一致，新申请使用新的 ID。 |
-| `context.amount` | Number | **必填** | 被拒绝的提款申请金额。 |
-| `context.withdrawal_method` | String | **必填** | `card`、`bank_transfer`、`ewallet`、`crypto`、`voucher`、`other`。 |
-| `context.rejection_reason` | String | **必填** | `bonus_terms_violation`、`wagering_not_met`、`multi_account`、`suspected_fraud`、`kyc_required`、`payment_risk`、`aml_flag`、`manual_review`、`other`。仅在已拒绝但原因未分类时使用 `manual_review`。 |
-| `context.rejection_source` | String | 选填 | `risk_engine`、`operations`、`payment_provider`、`other`。 |
+| `context.user_agent` | String | 建议 | 终端用户浏览器或设备的 User-Agent。 |
+| `context.session_id` | String | **必填** | 唯一会话 ID。 |
+| `context.duration_minutes` | Number | **必填** | 会话时长，单位为分钟。 |
+
+参见 [S2S JSON 和 Postback v2 示例](#session-ended-example)。
+
+## 资金
+
+<a id="deposit"></a>
+<a id="deposit-initiated"></a>
+<a id="deposit-failed"></a>
+<a id="withdraw"></a>
+<a id="withdraw-rejected"></a>
+<a id="withdraw-rejected-encoding-example"></a>
+
+充值和提现事件的定义见[标准资金事件](/cn/tracking/events/events-standard#financial)。拒绝提现的示例见[标准编码示例](/cn/tracking/events/events-standard#withdraw-rejected-example)。
 
 ## 游戏
 
 ### `bet`
 
-一个单独的已结算投注事件——投注额及其结果通过 `bet_result` / `bet_result_amount` 一起上报。
+**接入要求 · 强烈建议**
+
+投注结算后发送，同时上报总投注额、输赢结果及玩家的带符号净结算额。
 
 > [!NOTE]
 > 对于 `bet`，`context.ip_address` 会**降级为建议**，因为投注通常来自游戏服务器，没有终端用户 IP。
@@ -167,15 +68,11 @@ import { s2sV3Events } from '../../../.vitepress/theme/data/s2s-v3-events'
 | `context.transaction_id` | String | **必填** | 唯一投注/票据 ID（主键）。 |
 | `context.game_type` | String | **必填** | 规范游戏类型——见下方取值。 |
 | `context.game_provider` | String | **必填** | 例如 `Pragmatic Play`、`Evolution Gaming`。 |
-| `context.game_name` | String | 建议 | 具体游戏名称（例如 `Sweet Bonanza`）。 |
 | `context.amount` | Number | **必填** | 总投注额（货币）。 |
-| `context.currency` | String | **必填** | ISO 4217 或加密货币符号。 |
-| `context.cash_bet_amount` | Number | 建议 | 投注额中的现金部分（用于 NGR / 奖金滥用）。 |
-| `context.bonus_bet_amount` | Number | 建议 | 投注额中的奖金部分。 |
+| `context.currency` | String | **必填** | 原投注币种，使用 ISO 4217 代码或加密货币符号。 |
 | `context.bet_result` | String | **必填** | `win` · `loss` 之一。 |
 | `context.bet_result_amount` | Number | **必填** | 净结果——正数 = 赢，负数 = 输（货币）。 |
-| `context.ticket_type` | String | 建议 | 体育博彩：`single` · `multi` · `system`。 |
-| `context.is_live` | Boolean | 建议 | 体育博彩滚球投注。 |
+| `context.user_agent` | String | 建议 | 终端用户浏览器或设备的 User-Agent。 |
 | `context.is_free` | Boolean | 建议 | 免费投注令牌（从 LTV 中排除）。 |
 | `context.is_crypto` | Boolean | 建议 | 加密货币为 `true`。 |
 
@@ -197,6 +94,26 @@ import { s2sV3Events } from '../../../.vitepress/theme/data/s2s-v3-events'
 
 `game_type` 为受校验的字段——只能发送规范键或其所列别名，未登记的值会被拒收。
 
+`win` 和 `loss` 仅用于已有明确输赢结果的已结算投注。作废、退款、和局和免费投注的上报方式，请在发送前与接入团队确认。
+
+参见 [S2S JSON 和 Postback v2 示例](#bet-example)。
+
+### `lottery_ticket_settled` {#lottery-ticket-settled}
+
+**强烈建议 LOTTE 彩票产品接入。** 开奖结果确认且购票交易完成结算后发送，未中奖的交易也要发送。
+
+按[通用字段](/cn/tracking/events/common-fields)填写。必须提供稳定的账号 ID `identity.client_user_id`。`identity.anonymous_id` 为选填，可用于串联事件。建议提供 `identity.click_id`、`context.ip_address` 和 `context.user_agent`。有 IP 时填写实际终端用户 IP。
+
+| 字段 | 类型 | 要求 | 说明 |
+| --- | --- | --- | --- |
+| `context.transaction_id` | String | **必填** | 使用原始购票交易的 ID。 |
+| `context.amount` | Number | **必填** | 原始购票金额。 |
+| `context.currency` | String | **必填** | 原始购票币种。 |
+| `context.result_amount` | Number | **必填** | 以原始购票币种计的玩家净结算额。正数表示获利，负数表示亏损。 |
+| `context.lottery_name` | String | **必填** | 彩票产品名称，例如 `1 Minute Lottery`。 |
+
+参见 [S2S JSON 示例](#lottery-ticket-settled-encoding-example)。
+
 ## 奖金生命周期
 
 <a id="bonus-offered"></a>
@@ -213,7 +130,7 @@ import { s2sV3Events } from '../../../.vitepress/theme/data/s2s-v3-events'
 | --- | --- | --- | --- |
 | `context.currency` | String | **必填** | ISO 4217 法币代码，适用于本事件的所有金额。 |
 | `context.bonus_id` | String | **必填** | 实际入账的单笔奖金 ID。 |
-| `context.bonus_type` | String | **必填** | `welcome`、`deposit_match`、`no_deposit`、`free_spins`、`cashback`、`reload`、`referral`、`vip`、`other`。 |
+| `context.bonus_type` | String | 建议 | `welcome`、`deposit_match`、`no_deposit`、`free_spins`、`cashback`、`reload`、`referral`、`vip`、`other`。 |
 | `context.bonus_value_granted` | Number | **必填** | 实际入账价值。免费旋转使用来源系统定义的入账估值。 |
 | `context.wagering_requirement` | Number | 适用时必填 | 条款引擎计算的有效流水目标。只有确定没有要求时才填 `0`。 |
 | `context.wagering_multiplier` | Number | 选填 | 条款中的流水倍数。流水计算基数由实际条款决定。 |
@@ -225,6 +142,85 @@ import { s2sV3Events } from '../../../.vitepress/theme/data/s2s-v3-events'
 ## 编码示例 {#encoding-examples}
 
 以下示例使用合成值。正式填报时使用实际发生时间、身份和业务值。Postback 示例使用 dry run，请使用确认的 origin、Connection ID 和密钥。
+
+### bet 编码示例 {#bet-example}
+
+::: code-group
+
+```json [S2S JSON]
+{
+  "event": "bet",
+  "timestamp": 1795651200000,
+  "identity": {
+    "client_user_id": "user_123",
+    "click_id": "RS_clk_example",
+    "anonymous_id": "anon_123"
+  },
+  "context": {
+    "ip_address": "192.0.2.1",
+    "user_agent": "Mozilla/5.0 (Linux; Android 14) ExampleApp/2.0",
+    "transaction_id": "bet_001",
+    "amount": 100,
+    "currency": "INR",
+    "bet_result": "loss",
+    "bet_result_amount": -100,
+    "game_type": "slot",
+    "game_provider": "example_provider",
+    "is_free": false,
+    "is_crypto": false
+  }
+}
+```
+
+```bash [Postback v2 query]
+curl --get "$MMP_ORIGIN/v2/pb/$CONNECTION_ID/events" \
+  --data-urlencode "k=$POSTBACK_KEY" \
+  --data-urlencode 'dryrun=1' \
+  --data-urlencode 'event_id=example-bet-001' \
+  --data-urlencode 'event=bet' \
+  --data-urlencode 'timestamp=1795651200000' \
+  --data-urlencode 'identity.client_user_id=user_123' \
+  --data-urlencode 'identity.click_id=RS_clk_example' \
+  --data-urlencode 'identity.anonymous_id=anon_123' \
+  --data-urlencode 'context.ip_address=192.0.2.1' \
+  --data-urlencode 'context.user_agent=Mozilla/5.0 (Linux; Android 14) ExampleApp/2.0' \
+  --data-urlencode 'context.transaction_id=bet_001' \
+  --data-urlencode 'context.amount=100' \
+  --data-urlencode 'context.currency=INR' \
+  --data-urlencode 'context.bet_result=loss' \
+  --data-urlencode 'context.bet_result_amount=-100' \
+  --data-urlencode 'context.game_type=slot' \
+  --data-urlencode 'context.game_provider=example_provider' \
+  --data-urlencode 'context.is_free=false' \
+  --data-urlencode 'context.is_crypto=false'
+```
+
+:::
+
+### lottery_ticket_settled S2S 示例 {#lottery-ticket-settled-encoding-example}
+
+这笔交易花费 `100 INR` 且未中奖，因此 `result_amount` 为 `-100`。
+
+```json
+{
+  "event": "lottery_ticket_settled",
+  "timestamp": 1795737600000,
+  "identity": {
+    "client_user_id": "user_123",
+    "click_id": "RS_clk_example",
+    "anonymous_id": "anon_123"
+  },
+  "context": {
+    "ip_address": "192.0.2.1",
+    "user_agent": "Mozilla/5.0",
+    "transaction_id": "lottery_purchase_001",
+    "amount": 100,
+    "currency": "INR",
+    "result_amount": -100,
+    "lottery_name": "1 Minute Lottery"
+  }
+}
+```
 
 ### bonus_claimed 编码示例 {#bonus-claimed-encoding-example}
 
@@ -280,48 +276,42 @@ curl --get "$MMP_ORIGIN/v2/pb/$CONNECTION_ID/events" \
 
 :::
 
-### withdraw_rejected 编码示例 {#withdraw-rejected-encoding-example}
+### session_ended 编码示例 {#session-ended-example}
 
 ::: code-group
 
 ```json [S2S JSON]
 {
-  "event": "withdraw_rejected",
-  "timestamp": 1793873880000,
+  "event": "session_ended",
+  "timestamp": 1795651200000,
   "identity": {
-    "client_user_id": "player_12345",
-    "click_id": "RS_clk_example_001",
-    "anonymous_id": "anon_example_001"
+    "client_user_id": "user_123",
+    "click_id": "RS_clk_example",
+    "anonymous_id": "anon_123"
   },
   "context": {
-    "ip_address": "203.0.113.10",
-    "currency": "USD",
-    "transaction_id": "wd_20261105_000123",
-    "amount": 62.4,
-    "withdrawal_method": "crypto",
-    "rejection_reason": "kyc_required",
-    "rejection_source": "operations"
+    "ip_address": "192.0.2.1",
+    "user_agent": "Mozilla/5.0 (Linux; Android 14) ExampleApp/2.0",
+    "session_id": "sess_001",
+    "duration_minutes": 60
   }
 }
 ```
 
-```bash [Postback v2 查询参数]
+```bash [Postback v2 query]
 curl --get "$MMP_ORIGIN/v2/pb/$CONNECTION_ID/events" \
   --data-urlencode "k=$POSTBACK_KEY" \
   --data-urlencode 'dryrun=1' \
-  --data-urlencode 'event_id=example-withdraw_rejected-001' \
-  --data-urlencode 'event=withdraw_rejected' \
-  --data-urlencode 'timestamp=1793873880000' \
-  --data-urlencode 'identity.client_user_id=player_12345' \
-  --data-urlencode 'identity.click_id=RS_clk_example_001' \
-  --data-urlencode 'identity.anonymous_id=anon_example_001' \
-  --data-urlencode 'context.ip_address=203.0.113.10' \
-  --data-urlencode 'context.currency=USD' \
-  --data-urlencode 'context.transaction_id=wd_20261105_000123' \
-  --data-urlencode 'context.amount=62.4' \
-  --data-urlencode 'context.withdrawal_method=crypto' \
-  --data-urlencode 'context.rejection_reason=kyc_required' \
-  --data-urlencode 'context.rejection_source=operations'
+  --data-urlencode 'event_id=example-session_ended-001' \
+  --data-urlencode 'event=session_ended' \
+  --data-urlencode 'timestamp=1795651200000' \
+  --data-urlencode 'identity.client_user_id=user_123' \
+  --data-urlencode 'identity.click_id=RS_clk_example' \
+  --data-urlencode 'identity.anonymous_id=anon_123' \
+  --data-urlencode 'context.ip_address=192.0.2.1' \
+  --data-urlencode 'context.user_agent=Mozilla/5.0 (Linux; Android 14) ExampleApp/2.0' \
+  --data-urlencode 'context.session_id=sess_001' \
+  --data-urlencode 'context.duration_minutes=60'
 ```
 
 :::

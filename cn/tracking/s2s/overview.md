@@ -42,7 +42,7 @@ Web 追踪器运行在访客的浏览器中。要了解*用户从哪里来*，�
 **以下情况使用 S2S：**
 
 - 充值、提现，以及任何附带金额的事件
-- 由后端而非浏览器确认的事件——KYC、账户状态、奖金
+- 由后端确认的事件，如 Crypto 的 KYC 和 iGaming 的奖金入账
 - 任何准确性比便利性更重要的事件
 
 ::: info S2S 不能替代 Web 追踪器
@@ -59,7 +59,7 @@ S2S 分为两个档位。它们**不是两个产品，也不是两个端点**—
 
 | | **Basic** | **Full** |
 | --- | --- | --- |
-| **你发送的事件** | 2 个必填、2 个建议 | 完整目录——24 个事件 |
+| **你发送的事件** | 2 个必填、2 个建议 | 产品的有效事件目录 |
 | **必填** | `register` · `deposit` | Basic 的全部事件，加上目录中的其余事件 |
 | **建议** | `login` · `deposit_initiated` | — |
 | **可统计的内容** | 注册、首充 | 玩家生命周期的每个阶段 |
@@ -111,12 +111,10 @@ FTD 是**我们看到的**最早一笔充值，而不是实际存在的最早一
 
 ### Full 增加的内容 {#what-full-adds}
 
-目录中的其余事件——验证、账户状态、提现、投注以及完整的奖金
+目录中的其余事件包括验证、提现、投注以及完整的奖金
 生命周期。每个事件名称参见 [7. 事件目录](#_7-the-event-catalog)。
 
-`bet` 是最重要的一个：**它是唯一携带玩家价值的事件**，且其他
-追踪方式都无法发送它。没有 `bet`，预测 LTV 和流失模型就没有可建模的
-数据。
+`bet` 提供用于预测 LTV 和流失的玩家活动数据。LOTTE 彩票产品使用 `lottery_ticket_settled` 上报购票结算结果。
 
 ::: info 从 Basic 升级到 Full 没有任何成本
 无需迁移，也没有开关要切换。你发送更多事件，它们就开始送达。已统计的
@@ -148,7 +146,7 @@ FTD 是**我们看到的**最早一笔充值，而不是实际存在的最早一
 | **原生获取广告归因** | 是 | 仅当你传入 `click_id` 时 |
 | **会被广告拦截器拦截** | 可能 | 否 |
 | **收入数据的权威来源** | 否 | 是 |
-| **典型事件** | `page_view`、`register`、`login`、`deposit`、`enter_game` | 标准 + iGaming 预设共 24 个事件 |
+| **典型事件** | `page_view`、`register`、`login`、`deposit`、`enter_game` | 标准事件和适用于产品的行业事件 |
 | **凭证** | 追踪器 ID（`TRA-AWP-…`） | API Key（`rs-…`） |
 | **设置工作量** | 约 45 分钟 | 约 1–2 天 |
 
@@ -178,9 +176,7 @@ FTD 是**我们看到的**最早一笔充值，而不是实际存在的最早一
   [追踪概述 → 创建你的产品](/cn/tracking/overview#_1-create-your-product)
 - ✅ 可在后台访问 **Product**（Admin/Master，或具有 Product 权限的角色）
 - ✅ 能够发起出站 HTTPS POST 请求的后端
-- ✅ **已为你的产品启用 iGaming 预设**（如果你要发送 `deposit` 或任何其他
-  iGaming 事件）——请与你的客户经理确认（参见
-  [7. 事件目录](#_7-the-event-catalog)）
+- ✅ 如果发送行业事件，确认产品的市场类别和可用预设。参见 [7. 事件目录](#_7-the-event-catalog)。
 
 ### 5.2 打开 S2S 面板 {#_5-2-open-the-s2s-panel}
 
@@ -285,38 +281,36 @@ S2S 事件一起发送。参见
 
 **⭑ 标记的是四个 [Basic](#_2-two-tiers-basic-and-full) 事件。** 其余均属于 Full。
 
-### 标准预设（9 个事件） {#standard-preset-9-events}
+### 标准预设 {#standard-preset-9-events}
 
 | 分组 | 事件 |
 | --- | --- |
 | 用户生命周期 | **⭑ `register`** · ⭑ `login` |
-| 验证与授权 | `email_verified`, `phone_verified`, `marketing_consent_updated` |
-| 应用生命周期 | `app_install`, `app_open`, `app_uninstall`, `push_permission_updated` |
-
-### iGaming 预设 {#igaming-preset-15-events}
-
-| 分组 | 事件 |
-| --- | --- |
-| 用户生命周期 | `session_ended`, `vip_tier_changed` |
-| 验证与授权 | `kyc_completed`, `kyc_rejected`, `account_blocked`, `account_unblocked` |
-| 资金 | ⭑ `deposit_initiated` · **⭑ `deposit`** · `deposit_failed`, `withdraw`, `withdraw_rejected` |
-| 游戏 | `bet` |
-| 奖金生命周期 | `bonus_claimed` |
+| 验证与授权 | `email_verified`, `phone_verified` |
+| 应用生命周期 | `app_install`, `app_open` |
+| 资金 | ⭑ [`deposit_initiated`](/cn/tracking/events/events-standard#deposit-initiated) · **⭑ [`deposit`](/cn/tracking/events/events-standard#deposit)** · `deposit_failed`, `withdraw`, `withdraw_rejected` |
 
 **关于 `deposit_initiated`**——玩家已发起但尚未结算的充值。它能告诉
 你玩家在收银台的哪一步流失。`context.transaction_id` 为**必填**，且必须
 与后续 `deposit` 或 `deposit_failed` 上的 `transaction_id` 一致，这样才能将这次尝试与其
 结果关联起来。
 
+### iGaming 预设 {#igaming-preset-15-events}
+
+| 分组 | 事件 |
+| --- | --- |
+| 用户生命周期 | `session_ended` |
+| 游戏 | `bet`, [`lottery_ticket_settled`](/cn/tracking/events/events-igaming#lottery-ticket-settled) |
+| 奖金生命周期 | `bonus_claimed` |
+
 ::: tip 添加事件的顺序
 从四个 Basic 事件开始。然后是 `withdraw` 和 `bet`——这两个事件让你从 ROAS 走向
-真实的玩家价值。验证类和奖金类事件放在最后；它们能让预测 LTV、流失模型和
-Bonus Engine 更精准，但起步阶段没有任何功能依赖它们。
+真实的玩家价值。完成基础接入后，再按需添加奖金事件。
 :::
 
 ### Crypto 预设
 
-Crypto 市场类别启用 `crypto` 预设：`vip_tier_changed`、`kyc_completed`、`kyc_rejected`、`deposit`、`withdraw`、`trade`、`trade_daily_summary` 和 `reward_claimed`。与 iGaming 同名的事件可能有不同字段。字段和交互示例请参见 [Crypto 事件](/cn/tracking/events/events-crypto)。
+Crypto 市场类别启用 `crypto` 预设，其中包括 `kyc_completed`、`kyc_rejected`、`trade`、`trade_daily_summary` 和 `reward_claimed`。字段和交互示例请参见 [Crypto 事件](/cn/tracking/events/events-crypto)。
 
 每个事件的字段级定义：
 [标准事件](/cn/tracking/events/events-standard) · [iGaming 事件](/cn/tracking/events/events-igaming) · [Crypto 事件](/cn/tracking/events/events-crypto)

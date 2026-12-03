@@ -31,7 +31,7 @@ RevoSurge 依據你發送給我們的轉化來優化你的廣告系列。本頁�
 | --- | --- |
 | Meta Pixel · Google `gtag.js` | **Web 追蹤器**——同樣的思路，一段腳本，六個事件 |
 | Conversions API · GA4 Measurement Protocol | **S2S 伺服器事件 (v3)**——你的後端向我們發送 POST 請求 |
-| 標準事件（Purchase、CompleteRegistration） | **事件目錄**——24 個事件：9 個標準事件、15 個 iGaming 事件 |
+| 標準事件（Purchase、CompleteRegistration） | **事件目錄**包含標準事件和適用於產品的行業事件 |
 | `fbclid` · `gclid` | `identity.click_id`——在到達時擷取，再回傳給我們 |
 | Advanced Matching · Enhanced Conversions | `context.privacy.email_hash` / `phone_hash`——SHA-256，與它們的做法相同 |
 | Purchase `value` + `currency` | `context.amount` + `context.currency`——`deposit` 必填 |
@@ -40,8 +40,8 @@ RevoSurge 依據你發送給我們的轉化來優化你的廣告系列。本頁�
 
 **有三點對你來說是新的：**
 
-- **iGaming 事件目錄。** 充值、投注、KYC、獎金、VIP 等級和工作階段都是一等事件，而不是需要你自己定義的自訂轉化。正因如此，才能按玩家價值出價。
-- **iGaming 事件按產品啟用。** 與 Meta 標準事件不同，`deposit` 並不是一發送就生效——RevoSurge 需要先為你的產品啟用 iGaming 預設。參見 [7. 事件目錄](/hk/tracking/s2s/overview#_7-the-event-catalog)。
+- **標準資金事件。** 每個產品都使用 Standard 的充值和提款定義。參閱[標準資金事件](/hk/tracking/events/events-standard#financial)。
+- **行業事件按產品市場類別啟用。** iGaming 預設集包括投注、獎金和工作階段。參閱 [iGaming 事件](/hk/tracking/events/events-igaming)。
 - **Partner Postback 沒有對應物。** 如果你的轉化數據存放在聯盟平台的後台，而不是你自己的後端，必填來源欄位已具備時，可以透過設定完成接入。參見 [2.2](#_2-2-which-system-holds-your-conversion-data)。
 
 :::

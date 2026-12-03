@@ -24,7 +24,7 @@ Send every successful deposit, including repeats, as `deposit`; do not invent a 
 
 ## 2. Check the Product category and contract
 
-Read [event availability](/en/tracking/events/catalog-validation), then open the matching [Standard](/en/tracking/events/events-standard), [iGaming](/en/tracking/events/events-igaming) or [Crypto](/en/tracking/events/events-crypto) definition. The same name, such as `deposit`, can have industry-specific requirements. Use the effective definition for the intended Product.
+Read [event availability](/en/tracking/events/catalog-validation) and use the [Standard financial definitions](/en/tracking/events/events-standard#financial) for deposits and withdrawals. Use [iGaming](/en/tracking/events/events-igaming) and [Crypto](/en/tracking/events/events-crypto) for the events specific to those industries.
 
 ## 3. Confirm who supplies every field
 

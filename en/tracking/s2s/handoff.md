@@ -16,8 +16,7 @@ optimising on it.
 
 - [ ] Every required rule in [Validation](/en/tracking/s2s/validation) passes (`S2S-R-01` … `S2S-R-17`)
 - [ ] Recommended rules pass, or you have written down which ones you are skipping and why
-- [ ] The **iGaming preset is enabled** for your Product (`S2S-R-14`) — confirm with your account
-      manager before the test, not during it
+- [ ] If you send industry events, confirm the Product's market category and available presets (`S2S-R-14`)
 - [ ] `register` and `deposit` fire from **production** code, not staging
 - [ ] The events fire from your real handlers — the deposit event comes from the payment
       confirmation callback, not from the page the player sees afterwards
@@ -71,7 +70,7 @@ does not test the thing that usually breaks — your own code path.
 | --- | --- |
 | No `202` — request rejected outright | `S2S-R-01`, `S2S-R-02`, `S2S-R-03` |
 | `200` instead of `202` | `S2S-R-12` — you are still in dry run or test mode. The `X-Ingest-Mode` response header says which |
-| `422 EVENT_DISABLED` on `deposit` or any iGaming event | `S2S-R-14` — the preset is not enabled for your Product. Check this before anything else |
+| `422 EVENT_DISABLED` on an industry event | `S2S-R-14` — check the Product's market category and effective catalog |
 | `422 UNKNOWN_EVENT_TYPE` | `S2S-R-04` — that name is not in the catalog |
 | `400` with `violations` | `S2S-R-05`, `S2S-R-06`, `S2S-R-07`, `S2S-R-13`, `S2S-R-15` — read the `field` and `rule` in the response |
 | Everything returns `202`, but an optional field is missing downstream | `S2S-R-11` — a near-miss field name is being dropped silently |

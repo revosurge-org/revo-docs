@@ -13,16 +13,19 @@ const UI: Record<Lang, Record<string, string>> = {
     requiredOnly: 'Required only', copyJson: 'Copy JSON', copyCurl: 'Copy cURL', copied: 'Copied!',
     field: 'Field', type: 'Type', req: 'Key', desc: 'Description', payload: 'Request envelope',
     required: 'Required', suggested: 'Suggested', optional: 'Optional',
+    required_if_no_client_user_id: 'Required without client_user_id',
   },
   cn: {
     requiredOnly: '仅必填', copyJson: '复制 JSON', copyCurl: '复制 cURL', copied: '已复制！',
     field: '字段', type: '类型', req: '要求', desc: '说明', payload: '请求信封',
     required: '必填', suggested: '建议', optional: '可选',
+    required_if_no_client_user_id: '缺少 client_user_id 时必填',
   },
   hk: {
     requiredOnly: '僅必填', copyJson: '複製 JSON', copyCurl: '複製 cURL', copied: '已複製！',
     field: '欄位', type: '類型', req: '要求', desc: '說明', payload: '請求信封',
     required: '必填', suggested: '建議', optional: '可選',
+    required_if_no_client_user_id: '缺少 client_user_id 時必填',
   },
 }
 
@@ -53,7 +56,11 @@ const current = computed<EventDef | undefined>(
 const fieldLocation = (fld: FieldDef) =>
   fld.slot === 'envelope' ? fld.path : `${fld.slot}.${fld.path}`
 
-const include = (req: Req) => !requiredOnly.value || req === 'required'
+const hasRequiredAccountId = computed(() => current.value?.fields.some(
+  fld => fld.slot === 'identity' && fld.path === 'client_user_id' && fld.req === 'required'
+))
+const isRequired = (req: Req) => req === 'required' ||
+  (req === 'required_if_no_client_user_id' && !hasRequiredAccountId.value)
 
 function setPath(obj: Record<string, any>, path: string, value: unknown) {
   const parts = path.split('.')
@@ -70,7 +77,7 @@ const payloadObj = computed<Record<string, unknown>>(() => {
   const identity: Record<string, unknown> = {}
   const context: Record<string, unknown> = {}
   for (const fld of current.value?.fields ?? []) {
-    if (!include(fld.req)) continue
+    if (requiredOnly.value && !isRequired(fld.req)) continue
     if (fld.slot === 'envelope') envelope[fld.path] = fld.value
     else if (fld.slot === 'identity') identity[fld.path] = fld.value
     else setPath(context, fld.path, fld.value)
@@ -133,6 +140,8 @@ async function copy(kind: 'json' | 'curl') {
         </label>
       </div>
 
+      <p v-if="current.description">{{ tr(current.description) }}</p>
+
       <div class="epx__table-wrap">
         <table class="epx__table">
           <thead>
@@ -147,7 +156,7 @@ async function copy(kind: 'json' | 'curl') {
             <tr
               v-for="fld in current.fields"
               :key="fieldLocation(fld)"
-              :class="{ 'epx__row--dim': requiredOnly && fld.req !== 'required' }"
+              :class="{ 'epx__row--dim': requiredOnly && !isRequired(fld.req) }"
             >
               <td><code>{{ fieldLocation(fld) }}</code></td>
               <td class="epx__type">{{ fld.type }}</td>
@@ -295,7 +304,8 @@ async function copy(kind: 'json' | 'curl') {
 }
 
 .epx__badge--required { background: var(--vp-c-danger-soft); color: var(--vp-c-danger-1); }
-.epx__badge--suggested { background: var(--vp-c-warning-soft); color: var(--vp-c-warning-1); }
+.epx__badge--suggested,
+.epx__badge--required_if_no_client_user_id { background: var(--vp-c-warning-soft); color: var(--vp-c-warning-1); }
 .epx__badge--optional { background: var(--vp-c-default-soft); color: var(--vp-c-text-2); }
 
 .epx__tag {
