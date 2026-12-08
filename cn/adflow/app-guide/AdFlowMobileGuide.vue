@@ -1,6 +1,7 @@
 <script setup>
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue';
-import { contentLinks, examples, initialisation, routes, sdkDocs } from './content.mjs';
+import { admob, contentLinks, examples, initialisation, routes, sdkDocs } from './content.mjs';
+import { admobAdapters } from './admob-adapter.mjs';
 import './guide.css';
 
 defineProps({ faqUrl: { type: String, default: contentLinks.faq } });
@@ -20,11 +21,12 @@ const formats = computed(() => [
 ]);
 const active = computed(() => routes.find(({ id }) => id === routeId.value));
 const activeFormat = computed(() => formats.value.find(({ id }) => id === format.value));
-const docs = computed(() => hasGam.value && format.value === 'native'
+const docs = computed(() => routeId.value === 'admob' ? '' : hasGam.value && format.value === 'native'
   ? 'https://developers.google.com/ad-manager/mobile-ads-sdk/' + platform.value + '/native'
   : sdkDocs[routeId.value][format.value][platform.value]);
 const sdkSetup = computed(() => sdkDocs.setup[platform.value]);
 const rawCode = computed(() => {
+  if (routeId.value === 'admob') return admob.examples[format.value][platform.value];
   if (format.value === 'interstitial') return examples.interstitial[platform.value];
   if (routeId.value === 'gam-prebid' && format.value === 'native') {
     return examples.gamPrebidNative[platform.value];
@@ -39,6 +41,8 @@ const formatLinks = {
   'pbm-native': ['prebid', 'native'],
 };
 const legacyViews = {
+  'admob-mediation': ['admob', 'banner'],
+  'admob-integration': ['admob', 'banner'],
   'pbm-render-gam-only': ['gam', 'banner'],
   'pbm-render-gam-prebid': ['gam-prebid', 'banner'],
   'pbm-render-prebid-banner': ['prebid', 'banner'],
@@ -159,6 +163,7 @@ onUnmounted(() => window.removeEventListener('hashchange', restoreView));
               <span class="af-step-copy">{{ detail }}</span>
             </li>
           </ol>
+          <p v-if="routeId === 'admob'">在 AdMob 后台打开对应平台和格式的聚合组，添加 Custom Event，并将 Class Name 填为 App 注册的 AdFlow adapter 类名，Parameter 填为 AdFlow Placement ID。 <a href="https://support.google.com/admob/answer/3083407?hl=zh-cn">查看 AdMob 官方配置说明</a></p>
         </section>
 
         <section class="af-subsection" aria-labelledby="pbm-reference-app-source">
@@ -173,7 +178,31 @@ onUnmounted(() => window.removeEventListener('hashchange', restoreView));
             </div>
             <span class="af-context">{{ active.name }} / {{ activeFormat.name }}</span>
           </div>
-          <div class="af-examples">
+          <div v-if="routeId === 'admob'" class="af-examples admob-examples">
+            <div class="af-example">
+              <h4>{{ admob.labels[0] }}</h4>
+              <div class="af-example-body">
+                <p>{{ admob.labels[1] }}</p>
+                <div class="af-code"><div><span>{{ admob.initialisationTitle }}</span><button type="button" @click="copyCode(admob.initialisation[platform])">复制代码</button></div><pre tabindex="0"><code>{{ admob.initialisation[platform] }}</code></pre></div>
+              </div>
+            </div>
+            <div class="af-example">
+              <h4>{{ admob.labels[2] }}</h4>
+              <div class="af-example-body">
+                <p>{{ admob.labels[3] }} {{ admob.formats[format] }}</p>
+                <div class="af-code"><div><span>{{ platform === 'android' ? 'Kotlin' : 'Swift' }}</span><button type="button" @click="copyCode(rawCode)">复制代码</button></div><pre tabindex="0"><code>{{ rawCode }}</code></pre></div>
+              </div>
+            </div>
+          <div class="af-example">
+              <h4>AdFlow Custom Event adapter</h4>
+              <div class="af-example-body">
+                <p>AdMob 把映射中的 Parameter 传给 adapter。填写 YOUR_ADFLOW_PLACEMENT_ID 时，请替换为 AdFlow 版位 ID；将 YOUR_ADFLOW_ACCOUNT_ID 配在 App 的 adapter 或构建配置中。同账号新增版位时，已有 adapter 可复用。App 通过 Prebid Mobile 发请求，网页接入才加载 adflow.js。</p>
+                <div class="af-code"><div><span>{{ platform === 'android' ? 'Kotlin' : 'Swift' }}</span><button type="button" @click="copyCode(admobAdapters[format][platform])">复制代码</button></div><pre tabindex="0"><code>{{ admobAdapters[format][platform] }}</code></pre></div>
+                <p>发起广告请求前，先使用 PBS 地址初始化 Prebid Mobile。Banner 监听器负责把已加载的视图交给 AdMob；Native 示例中的 createNativeRequest 和 completeNativeLoad 由 App 实现，分别声明素材字段以及映射素材或回报无填充。两种格式均通过 AdMob 提供的事件代理回传展示和点击。</p>
+              </div>
+            </div>
+          </div>
+          <div v-else class="af-examples">
             <div class="af-example">
               <h4>安装与初始化</h4>
               <div class="af-example-body">
@@ -206,7 +235,7 @@ onUnmounted(() => window.removeEventListener('hashchange', restoreView));
       </template>
     </section>
 
-    <section class="af-section" aria-labelledby="pbm-testing">
+    <section v-if="routeId !== 'admob'" class="af-section" aria-labelledby="pbm-testing">
       <h2 id="pbm-testing" tabindex="-1">测试与常见问答<a class="header-anchor" href="#pbm-testing" aria-label="测试与常见问答的链接"></a></h2>
       <div class="af-details-list">
         <details>

@@ -26,6 +26,7 @@ export const routes = [
       ['核对展示与计量', '横幅看 SDK 加载结果；原生卡片核对素材、展示及曝光与点击视图注册。'],
     ],
   },
+  {"id": "admob", "name": "AdMob Mediation", "setup": [["安装与初始化 SDK", "配置对应平台的 AdMob App ID，初始化 Google Mobile Ads SDK，并在 App 中集成 Prebid Mobile 和 AdFlow adapter。"], ["映射广告位", "在对应平台和格式的聚合组中添加 Custom Event。类名填写 App 注册的 adapter 名称，参数填写 AdFlow Placement ID。"], ["发起 AdMob 请求", "App 使用对应的 AdMob 广告单元 ID。瀑布流调用 adapter 后，由它向 AdFlow 请求广告。"], ["加载与渲染", "Banner 将广告视图加入容器并加载；Native 将返回的素材绑定到 NativeAdView。"]]},
 ];
 
 export const sdkDocs = {
@@ -228,4 +229,32 @@ try Prebid.initializeSDK(
 export const contentLinks = {
   faq: 'https://docs.revosurge.com/cn/adflow/mobile-app-qa',
   size: 'https://docs.revosurge.com/cn/adflow/ad-formats#banner-sizes',
+};
+
+export const admob = {
+  "labels": [
+    "安装与初始化",
+    "Android 在 AndroidManifest.xml 设置 com.google.android.gms.ads.APPLICATION_ID。iOS 在 Info.plist 设置 GADApplicationIdentifier。初始化 Google Mobile Ads SDK 后，再加载已绑定 Custom Event 的广告单元。 示例中的 App ID 和广告单元 ID 请替换为对应平台的值。",
+    "加载广告代码示例",
+    "以下片段从 SDK 初始化完成开始。adUnitId 是当前平台的 AdMob 广告单元 ID。"
+  ],
+  "formats": {
+    "banner": "使用 Banner 广告单元与 Banner adapter，核对请求、容器与素材尺寸。示例使用 300 × 100 的固定尺寸。",
+    "native": "使用 Native advanced 广告单元与 Native adapter。加载后绑定标题、主图和正文，并注册可点击视图。"
+  },
+  "examples": {
+    "banner": {
+      "android": "val banner = AdView(context).apply {\n    this.adUnitId = adMobBannerUnitId\n    setAdSize(AdSize(300, 100))\n}\nadContainer.addView(banner)\nbanner.loadAd(AdRequest.Builder().build())",
+      "ios": "let banner = GoogleMobileAds.BannerView(\n    adSize: adSizeFor(cgSize: CGSize(width: 300, height: 100))\n)\nbanner.adUnitID = adMobBannerUnitId\nbanner.rootViewController = self\nadContainer.addSubview(banner)\nbanner.load(Request())"
+    },
+    "native": {
+      "android": "// Retain the loader and bind the result to a NativeAdView.\nadLoader = AdLoader.Builder(context, adMobNativeUnitId)\n    .forNativeAd { ad -> renderNativeAd(ad) }\n    .build()\nadLoader.loadAd(AdRequest.Builder().build())",
+      "ios": "// Retain the loader. In its delegate, bind the ad to a NativeAdView.\nadLoader = AdLoader(adUnitID: adMobNativeUnitId,\n                    rootViewController: self,\n                    adTypes: [.native], options: nil)\nadLoader.delegate = self\nadLoader.load(Request())"
+    }
+  },
+  "initialisation": {
+    "android": "MobileAds.initialize(context)",
+    "ios": "MobileAds.shared.start()"
+  },
+  "initialisationTitle": "接入初始化代码"
 };

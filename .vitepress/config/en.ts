@@ -115,7 +115,7 @@ export const en: DefaultTheme.Config = {
             { text: 'Your own GAM + Prebid.js', link: '/en/adflow/gam-prebid' },
             { text: 'Your own GAM + AdFlow JS Tag (without Prebid.js)', link: '/en/adflow/gam-adflow-sdk' },
             { text: 'Connect AdFlow S2S through Prebid.js', link: '/en/adflow/s2s-integration' },
-            { text: 'Mobile App integration (Prebid Mobile SDK)', link: '/en/adflow/prebid-mobile-sdk' }
+            { text: 'Mobile App integration (Prebid Mobile SDK)', link: '/en/adflow/prebid-mobile-sdk' },
           ]
         },
         { text: '3. Verify and launch', link: '/en/adflow/verify-and-launch' },

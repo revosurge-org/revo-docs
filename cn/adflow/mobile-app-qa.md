@@ -4,8 +4,6 @@ title: 移动端 App 常见问答
 
 # 移动端 App 常见问答 {#pbm-faq}
 
-[返回 AdFlow App 接入指南](./prebid-mobile-sdk)
-
 ## 为什么 App 没有广告？ {#pbm-reference-app-verification}
 
 复现前记录平台、系统版本、测试构建号、接入方式、广告格式、尺寸、版位和时间。分享日志前移除设备标识、IP 和其他敏感字段。
@@ -25,3 +23,21 @@ title: 移动端 App 常见问答
 仅 GAM 路线检查广告单元路径、App 库存定向、尺寸、订单项、关联素材与 GAM 响应。
 
 如需技术支持，请把对应路线的取证记录交给 RevoSurge 对接人。
+
+## AdMob 接入常见问答 {#admob-faq}
+
+### 为什么切到 Banner 后仍然调用 Native adapter？
+
+检查 Ad Inspector 是否仍开启 Native 单源测试。此设置对测试设备的后续请求生效。停止该测试，选择 Banner adapter 或恢复共享模式，再重启 App。
+
+### 为什么有出价却显示无填充或缺少 Response ID？
+
+先用同一次请求核对 Prebid 响应里的 Native 素材、获胜出价和 SDK 本地缓存。内联素材存在时，检查当前 SDK 的选标是否依赖服务端缓存 ID。若 Custom Event 已加载但 React Native 桥接报缺少 Google Response ID，可为已成功加载的广告使用稳定的本地标识，统一用于渲染、事件和释放。
+
+### 为什么 AdFlow 有点击而 AdMob 报表没有？
+
+Google 的测试模式事件不会进入账号报表。单独核对 App 是否向 Google SDK 转发点击、测试落地页是否打开，以及 AdFlow 是否按 Click ID 入库。若只打开了浏览器的首次设置页，需在浏览器准备好后复测落地页。 [Google iOS 测试广告](https://developers.google.com/admob/ios/test-ads) · [Google Android 测试广告](https://developers.google.com/admob/android/test-ads)
+
+### 为什么 Banner 点击已入库，手机却没有打开落地页？
+
+点击上报与打开页面是两个步骤。可用同一 Click ID 核对 AdFlow 的点击记录，再查看 Prebid 的 URL handler 日志和浏览器是否进入前台。若日志显示 `Failed to handleUrl`，记录请求时间、Android 版本和 SDK 版本，排查点击链接重定向与浏览器启动。

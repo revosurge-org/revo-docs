@@ -5,12 +5,19 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="6a829be8-3f93-471f-b6a3-64cdb759d89e" name="Changes" comment="docs(adflow): expand Prebid Mobile SDK guides and add in-app auction debugger&#10;&#10;- Document mobile app integration, supported ad formats, and QA workflows&#10;- Add an interactive auction tester and link the new guides across all three locales&#10;&#10;- Split the publisher integration guide into an overview and four standalone guides.&#10;- Add Prebid.js + GAM and GAM + adflow.js guides covering five ad formats.&#10;- Update the overview and collapsible sidebar across English, Simplified Chinese, and Traditional Chinese.&#10;- Use placeholders in examples and omit screenshots containing private account details.">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.vitepress/config/cn.ts" beforeDir="false" afterPath="$PROJECT_DIR$/.vitepress/config/cn.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.vitepress/config/en.ts" beforeDir="false" afterPath="$PROJECT_DIR$/.vitepress/config/en.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.vitepress/config/hk.ts" beforeDir="false" afterPath="$PROJECT_DIR$/.vitepress/config/hk.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/cn/adflow/app-guide/AdFlowMobileGuide.vue" beforeDir="false" afterPath="$PROJECT_DIR$/cn/adflow/app-guide/AdFlowMobileGuide.vue" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/cn/adflow/prebid-mobile-sdk.md" beforeDir="false" afterPath="$PROJECT_DIR$/cn/adflow/prebid-mobile-sdk.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/cn/adflow/app-guide/content.mjs" beforeDir="false" afterPath="$PROJECT_DIR$/cn/adflow/app-guide/content.mjs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/cn/adflow/mobile-app-qa.md" beforeDir="false" afterPath="$PROJECT_DIR$/cn/adflow/mobile-app-qa.md" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/en/adflow/app-guide/AdFlowMobileGuide.vue" beforeDir="false" afterPath="$PROJECT_DIR$/en/adflow/app-guide/AdFlowMobileGuide.vue" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/en/adflow/prebid-mobile-sdk.md" beforeDir="false" afterPath="$PROJECT_DIR$/en/adflow/prebid-mobile-sdk.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/en/adflow/app-guide/content.mjs" beforeDir="false" afterPath="$PROJECT_DIR$/en/adflow/app-guide/content.mjs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/en/adflow/mobile-app-qa.md" beforeDir="false" afterPath="$PROJECT_DIR$/en/adflow/mobile-app-qa.md" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/hk/adflow/app-guide/AdFlowMobileGuide.vue" beforeDir="false" afterPath="$PROJECT_DIR$/hk/adflow/app-guide/AdFlowMobileGuide.vue" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/hk/adflow/prebid-mobile-sdk.md" beforeDir="false" afterPath="$PROJECT_DIR$/hk/adflow/prebid-mobile-sdk.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/hk/adflow/app-guide/content.mjs" beforeDir="false" afterPath="$PROJECT_DIR$/hk/adflow/app-guide/content.mjs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/hk/adflow/mobile-app-qa.md" beforeDir="false" afterPath="$PROJECT_DIR$/hk/adflow/mobile-app-qa.md" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -144,9 +151,10 @@
   }
 }</component>
   <component name="RunManager">
-    <configuration default="true" type="Application" factoryName="Application">
+    <configuration default="true" type="AppleRunConfiguration" factoryName="Application" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" PASS_PARENT_ENVS_2="true" IS_LOCATION_SIMULATION_SUPPORTED="false" IS_LOCATION_SIMULATION_ALLOWED="true" APPLICATION_LANGUAGE="IDELaunchSchemeLanguageUseSystemLanguage" APPLICATION_REGION="" DEVELOPMENT_TEAM="" MAKE_ACTIVE="TRUE" SHOULD_DEBUG_EXTENSIONS="false">
+      <embedded_app_extension_list />
       <method v="2">
-        <option name="Make" enabled="true" />
+        <option name="com.jetbrains.cidr.execution.CidrBuildBeforeRunTaskProvider$BuildBeforeRunTask" enabled="true" />
       </method>
     </configuration>
   </component>

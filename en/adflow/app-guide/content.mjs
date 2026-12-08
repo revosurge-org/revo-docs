@@ -26,6 +26,7 @@ export const routes = [
       ['Verify display and measurement', 'For Banner, check the SDK load result. For Native, verify the assets, display, and registration of impression and click views.'],
     ],
   },
+  {"id": "admob", "name": "AdMob Mediation", "setup": [["Install and initialize the SDKs", "Configure the AdMob App ID for each platform. Initialize Google Mobile Ads and integrate Prebid Mobile and the AdFlow adapter."], ["Map the ad units", "Add a Custom Event to the mediation group for the platform and format. Enter the registered adapter class and the AdFlow Placement ID as its parameter."], ["Request an ad from AdMob", "Use the matching AdMob ad unit ID in the app. When the waterfall invokes the adapter, it requests demand from AdFlow."], ["Load and render", "Attach and load the Banner view, or bind the returned Native assets to a NativeAdView."]]},
 ];
 
 export const sdkDocs = {
@@ -173,4 +174,32 @@ Prebid.initializeSDK(
 export const contentLinks = {
   faq: 'https://docs.revosurge.com/en/adflow/mobile-app-qa',
   size: './ad-formats#banner-sizes',
+};
+
+export const admob = {
+  "labels": [
+    "Installation and initialization",
+    "Set com.google.android.gms.ads.APPLICATION_ID in AndroidManifest.xml or GADApplicationIdentifier in iOS Info.plist. Initialize the Google Mobile Ads SDK before loading the unit mapped to the Custom Event. Replace the App ID and ad unit ID with the values for the selected platform.",
+    "Ad loading example",
+    "These snippets start after SDK initialization. adUnitId is the AdMob ad unit ID for the selected platform."
+  ],
+  "formats": {
+    "banner": "Use the Banner ad unit and adapter. Match the request, container and creative sizes. This example uses a fixed size of 300 × 100.",
+    "native": "Use the Native advanced ad unit and adapter. Bind the headline, main image and body, and register clickable views."
+  },
+  "examples": {
+    "banner": {
+      "android": "val banner = AdView(context).apply {\n    this.adUnitId = adMobBannerUnitId\n    setAdSize(AdSize(300, 100))\n}\nadContainer.addView(banner)\nbanner.loadAd(AdRequest.Builder().build())",
+      "ios": "let banner = GoogleMobileAds.BannerView(\n    adSize: adSizeFor(cgSize: CGSize(width: 300, height: 100))\n)\nbanner.adUnitID = adMobBannerUnitId\nbanner.rootViewController = self\nadContainer.addSubview(banner)\nbanner.load(Request())"
+    },
+    "native": {
+      "android": "// Retain the loader and bind the result to a NativeAdView.\nadLoader = AdLoader.Builder(context, adMobNativeUnitId)\n    .forNativeAd { ad -> renderNativeAd(ad) }\n    .build()\nadLoader.loadAd(AdRequest.Builder().build())",
+      "ios": "// Retain the loader. In its delegate, bind the ad to a NativeAdView.\nadLoader = AdLoader(adUnitID: adMobNativeUnitId,\n                    rootViewController: self,\n                    adTypes: [.native], options: nil)\nadLoader.delegate = self\nadLoader.load(Request())"
+    }
+  },
+  "initialisation": {
+    "android": "MobileAds.initialize(context)",
+    "ios": "MobileAds.shared.start()"
+  },
+  "initialisationTitle": "SDK initialization example"
 };

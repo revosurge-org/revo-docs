@@ -4,8 +4,6 @@ title: Mobile App FAQ
 
 # Mobile App FAQ {#pbm-faq}
 
-[Mobile App integration guide](./prebid-mobile-sdk)
-
 ## Why is the app slot blank? {#pbm-reference-app-verification}
 
 | Observation | What to check |
@@ -35,3 +33,21 @@ Capture the PBS request ID, bid count, targeting, GAM result, and screenshot fro
 ---
 
 For technical support, please contact the Revosurge technical team.
+
+## AdMob integration FAQ {#admob-faq}
+
+### Why does a Banner request still call the Native adapter?
+
+Check whether the test device still has the Native single-source test enabled. Stop it, select the Banner adapter or resume shared mediation, then restart the app.
+
+### Why did demand return but the app reports no fill or a missing Response ID?
+
+Correlate the Native markup, winning bid, and local SDK cache for the same request. For inline markup, verify whether the SDK requires a server cache ID to select a winner. If the Custom Event loaded an ad but the React Native bridge rejects it for a missing Google response ID, use a stable local identifier for rendering, events, and cleanup.
+
+### Why can AdFlow have a click that is absent from the AdMob report?
+
+Google test-mode events are excluded from account reports. Verify the Google SDK click callback, the test landing page, and the AdFlow Click ID separately. If the browser opens its first-run setup, prepare the browser and repeat the landing-page check. [Google iOS test ads](https://developers.google.com/admob/ios/test-ads) · [Google Android test ads](https://developers.google.com/admob/android/test-ads)
+
+### Why is the Banner click recorded when the landing page did not open?
+
+Click tracking and opening the landing page are separate steps. Match the Click ID in AdFlow, then check the Prebid URL handler log and whether the browser opened. If the log shows `Failed to handleUrl`, record the request time, Android version, and SDK version while investigating the redirect and browser launch.

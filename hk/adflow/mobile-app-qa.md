@@ -4,8 +4,6 @@ title: 行動裝置 App 常見問答
 
 # 行動裝置 App 常見問答 {#pbm-faq}
 
-[行動裝置 App 接入指南](./prebid-mobile-sdk)
-
 ## 為什麼 App 沒有廣告？ {#pbm-reference-app-verification}
 
 | 觀察結果 | 核對項 |
@@ -31,3 +29,21 @@ title: 行動裝置 App 常見問答
 - iOS 無法取得 IDFA 時，仍可驗證請求、回填及渲染。按 App 的隱私設置核對可傳送的字段。
 
 如需技術支持，請聯繫 Revosurge 技術團隊。
+
+## AdMob 接入常見問答 {#admob-faq}
+
+### 為什麼切到 Banner 後仍然呼叫 Native adapter？
+
+檢查 Ad Inspector 是否仍啟用 Native 單源測試。此設定對測試裝置的後續請求生效。停止該測試，選擇 Banner adapter 或恢復共享模式，再重新啟動 App。
+
+### 為什麼有出價卻顯示無填充或缺少 Response ID？
+
+先用同一次請求核對 Prebid 回應裡的 Native 素材、得標出價和 SDK 本地快取。內嵌素材存在時，檢查目前 SDK 的選標是否依賴伺服器端快取 ID。若 Custom Event 已載入但 React Native 橋接層回報缺少 Google Response ID，可為已成功載入的廣告使用穩定的本地識別碼，統一用於渲染、事件和釋放。
+
+### 為什麼 AdFlow 有點擊而 AdMob 報表沒有？
+
+Google 的測試模式事件不會進入帳號報表。單獨核對 App 是否向 Google SDK 轉發點擊、測試到達頁是否開啟，以及 AdFlow 是否按 Click ID 入庫。若只開啟了瀏覽器的首次設定頁，需在瀏覽器準備好後複測到達頁。 [Google iOS 測試廣告](https://developers.google.com/admob/ios/test-ads) · [Google Android 測試廣告](https://developers.google.com/admob/android/test-ads)
+
+### 為什麼 Banner 點擊已入庫，手機卻沒有開啟到達頁？
+
+點擊上報與開啟頁面是兩個步驟。可用同一 Click ID 核對 AdFlow 的點擊記錄，再查看 Prebid 的 URL handler 日誌和瀏覽器是否進入前景。若日誌顯示 `Failed to handleUrl`，記錄請求時間、Android 版本和 SDK 版本，排查點擊連結重新導向與瀏覽器啟動。

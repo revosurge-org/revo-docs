@@ -115,7 +115,7 @@ export const cn: DefaultTheme.Config = {
             { text: '自有 GAM + Prebid.js', link: '/cn/adflow/gam-prebid' },
             { text: '自有 GAM + AdFlow JS Tag（无 Prebid.js）', link: '/cn/adflow/gam-adflow-sdk' },
             { text: '网站通过 Prebid.js 接入 AdFlow S2S', link: '/cn/adflow/s2s-integration' },
-            { text: '移动端 App 接入（Prebid Mobile SDK）', link: '/cn/adflow/prebid-mobile-sdk' }
+            { text: '移动端 App 接入（Prebid Mobile SDK）', link: '/cn/adflow/prebid-mobile-sdk' },
           ]
         },
         { text: '3. 验证接入与上线', link: '/cn/adflow/verify-and-launch' },

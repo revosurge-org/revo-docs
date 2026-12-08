@@ -115,7 +115,7 @@ export const hk: DefaultTheme.Config = {
             { text: '自有 GAM + Prebid.js', link: '/hk/adflow/gam-prebid' },
             { text: '自有 GAM + AdFlow JS Tag（無 Prebid.js）', link: '/hk/adflow/gam-adflow-sdk' },
             { text: '網站透過 Prebid.js 接入 AdFlow S2S', link: '/hk/adflow/s2s-integration' },
-            { text: '移動端 App 接入（Prebid Mobile SDK）', link: '/hk/adflow/prebid-mobile-sdk' }
+            { text: '移動端 App 接入（Prebid Mobile SDK）', link: '/hk/adflow/prebid-mobile-sdk' },
           ]
         },
         { text: '3. 驗證接入與上線', link: '/hk/adflow/verify-and-launch' },
