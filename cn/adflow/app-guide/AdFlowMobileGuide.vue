@@ -1,7 +1,6 @@
 <script setup>
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue';
 import { admob, contentLinks, examples, initialisation, routes, sdkDocs } from './content.mjs';
-import { admobAdapters } from './admob-adapter.mjs';
 import './guide.css';
 
 defineProps({ faqUrl: { type: String, default: contentLinks.faq } });
@@ -163,7 +162,6 @@ onUnmounted(() => window.removeEventListener('hashchange', restoreView));
               <span class="af-step-copy">{{ detail }}</span>
             </li>
           </ol>
-          <p v-if="routeId === 'admob'">在 AdMob 后台打开对应平台和格式的聚合组，添加 Custom Event，并将 Class Name 填为 App 注册的 AdFlow adapter 类名，Parameter 填为 AdFlow Placement ID。 <a href="https://support.google.com/admob/answer/3083407?hl=zh-cn">查看 AdMob 官方配置说明</a></p>
         </section>
 
         <section class="af-subsection" aria-labelledby="pbm-reference-app-source">
@@ -182,8 +180,21 @@ onUnmounted(() => window.removeEventListener('hashchange', restoreView));
             <div class="af-example">
               <h4>{{ admob.labels[0] }}</h4>
               <div class="af-example-body">
+                <slot :name="'admob-' + platform" />
                 <p>{{ admob.labels[1] }}</p>
                 <div class="af-code"><div><span>{{ admob.initialisationTitle }}</span><button type="button" @click="copyCode(admob.initialisation[platform])">复制代码</button></div><pre tabindex="0"><code>{{ admob.initialisation[platform] }}</code></pre></div>
+              </div>
+            </div>
+            <div class="af-example">
+              <h4>配置 AdMob 自定义事件</h4>
+              <div class="af-example-body">
+                <p>在 AdMob 中打开与 {{ platform === 'ios' ? 'iOS' : 'Android' }}、{{ activeFormat.name }} 和广告单元相符的聚合组，在瀑布流中添加 Custom Event。</p>
+                <ul>
+                  <li><strong>Label</strong> — 填写方便在 Ad Inspector 中识别的名称，例如 AdFlow {{ activeFormat.name }}。</li>
+                  <li><strong>Class Name</strong> — <code>{{ admob.classes[format][platform] }}</code></li>
+                  <li><strong>Parameter</strong> — 填写 RevoSurge 为该广告位提供的 AdFlow placement ID。</li>
+                </ul>
+                <a href="https://support.google.com/admob/answer/3083407?hl=zh-cn">查看 AdMob 官方配置说明</a>
               </div>
             </div>
             <div class="af-example">
@@ -191,14 +202,7 @@ onUnmounted(() => window.removeEventListener('hashchange', restoreView));
               <div class="af-example-body">
                 <p>{{ admob.labels[3] }} {{ admob.formats[format] }}</p>
                 <div class="af-code"><div><span>{{ platform === 'android' ? 'Kotlin' : 'Swift' }}</span><button type="button" @click="copyCode(rawCode)">复制代码</button></div><pre tabindex="0"><code>{{ rawCode }}</code></pre></div>
-              </div>
-            </div>
-          <div class="af-example">
-              <h4>AdFlow Custom Event adapter</h4>
-              <div class="af-example-body">
-                <p>AdMob 把映射中的 Parameter 传给 adapter。填写 YOUR_ADFLOW_PLACEMENT_ID 时，请替换为 AdFlow 版位 ID；将 YOUR_ADFLOW_ACCOUNT_ID 配在 App 的 adapter 或构建配置中。同账号新增版位时，已有 adapter 可复用。App 通过 Prebid Mobile 发请求，网页接入才加载 adflow.js。</p>
-                <div class="af-code"><div><span>{{ platform === 'android' ? 'Kotlin' : 'Swift' }}</span><button type="button" @click="copyCode(admobAdapters[format][platform])">复制代码</button></div><pre tabindex="0"><code>{{ admobAdapters[format][platform] }}</code></pre></div>
-                <p>发起广告请求前，先使用 PBS 地址初始化 Prebid Mobile。Banner 监听器负责把已加载的视图交给 AdMob；Native 示例中的 createNativeRequest 和 completeNativeLoad 由 App 实现，分别声明素材字段以及映射素材或回报无填充。两种格式均通过 AdMob 提供的事件代理回传展示和点击。</p>
+                <p>在测试设备上发出请求，然后在 Ad Inspector 中打开该请求的瀑布流。查看上述 AdFlow 类及其响应，确认 AdMob 已调用 adapter，再分别核对填充和曝光记录。</p>
               </div>
             </div>
           </div>

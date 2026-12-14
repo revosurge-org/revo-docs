@@ -26,7 +26,7 @@ export const routes = [
       ['Verify display and measurement', 'For Banner, check the SDK load result. For Native, verify the assets, display, and registration of impression and click views.'],
     ],
   },
-  {"id": "admob", "name": "AdMob Mediation", "setup": [["Install and initialize the SDKs", "Configure the AdMob App ID for each platform. Initialize Google Mobile Ads and integrate Prebid Mobile and the AdFlow adapter."], ["Map the ad units", "Add a Custom Event to the mediation group for the platform and format. Enter the registered adapter class and the AdFlow Placement ID as its parameter."], ["Request an ad from AdMob", "Use the matching AdMob ad unit ID in the app. When the waterfall invokes the adapter, it requests demand from AdFlow."], ["Load and render", "Attach and load the Banner view, or bind the returned Native assets to a NativeAdView."]]},
+  {"id": "admob", "name": "AdMob Mediation", "setup": [["Install and initialize the SDKs", "Install the AdFlow AdMob Adapter, configure the AdMob App ID and AdFlow account ID, and use the app’s existing Google Mobile Ads initialization."], ["Map the ad units", "Add a Custom Event to the mediation group for the platform and format. Enter the AdFlow adapter class for that platform and format and the AdFlow Placement ID as its parameter."], ["Request an ad from AdMob", "Use the matching AdMob ad unit ID in the app. When the waterfall invokes the adapter, it requests demand from AdFlow."], ["Load and render", "Attach and load the Banner view, or bind the returned Native assets to a NativeAdView."]]},
 ];
 
 export const sdkDocs = {
@@ -177,15 +177,19 @@ export const contentLinks = {
 };
 
 export const admob = {
+  classes: {
+    banner: { android: 'com.revosurge.adflow.admob.adapter.AdFlowBannerAdapter', ios: 'AdFlowBannerAdapter' },
+    native: { android: 'com.revosurge.adflow.admob.adapter.AdFlowNativeAdapter', ios: 'AdFlowNativeAdapter' },
+  },
   "labels": [
     "Installation and initialization",
-    "Set com.google.android.gms.ads.APPLICATION_ID in AndroidManifest.xml or GADApplicationIdentifier in iOS Info.plist. Initialize the Google Mobile Ads SDK before loading the unit mapped to the Custom Event. Replace the App ID and ad unit ID with the values for the selected platform.",
+    "Use the app’s existing Google Mobile Ads initialization. Once initialization completes, request the ad unit mapped to the Custom Event.",
     "Ad loading example",
     "These snippets start after SDK initialization. adUnitId is the AdMob ad unit ID for the selected platform."
   ],
   "formats": {
     "banner": "Use the Banner ad unit and adapter. Match the request, container and creative sizes. This example uses a fixed size of 300 × 100.",
-    "native": "Use the Native advanced ad unit and adapter. Bind the headline, main image and body, and register clickable views."
+    "native": "Use a Native advanced ad unit to load image-based native ads. Bind the headline, main image and body, and register clickable views."
   },
   "examples": {
     "banner": {

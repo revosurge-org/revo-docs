@@ -11,7 +11,53 @@ import AdFlowMobileGuide from './app-guide/AdFlowMobileGuide.vue'
 
 Integrate AdFlow into an Android or iOS app. Choose the ad technology your app uses, then select a format to see how to install the SDK, request ads, and render them.
 
-<AdFlowMobileGuide faq-url="./mobile-app-qa" />
+<AdFlowMobileGuide faq-url="./mobile-app-qa">
+<template #admob-android>
+
+Use the Gradle files already in your project. Groovy projects use `settings.gradle` at the project root and `app/build.gradle` in the app module. Kotlin DSL projects use `settings.gradle.kts` and `app/build.gradle.kts`. Both snippets below work with either DSL.
+
+1. In the app module’s build file, check that `minSdk` is at least 24 and `compileSdk` is at least 37. In the root `settings.gradle` or `settings.gradle.kts`, add the following Maven repository to `dependencyResolutionManagement.repositories` alongside `google()` and `mavenCentral()`.
+
+   ```kotlin
+   maven {
+       url = uri("https://sdk.revosurge.com/maven/")
+       content { includeGroup("com.revosurge.adflow.admob") }
+   }
+   ```
+
+2. In `app/build.gradle` or `app/build.gradle.kts`, add the adapter to the existing `dependencies` block, then select **Sync Project with Gradle Files**. Gradle also resolves Google Mobile Ads 25.5.0 and Prebid Mobile 3.4.1.
+
+   ```kotlin
+   implementation("com.revosurge.adflow.admob:adapter:0.1.0")
+   ```
+
+3. In the `<application>` element of `app/src/main/AndroidManifest.xml`, check your AdMob App ID and enter the AdFlow account ID supplied by RevoSurge.
+
+   ```xml
+   <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID"
+              android:value="YOUR_ADMOB_APP_ID" />
+   <meta-data android:name="com.revosurge.adflow.admob.ACCOUNT_ID"
+              android:value="YOUR_ADFLOW_ACCOUNT_ID" />
+   ```
+
+</template>
+<template #admob-ios>
+
+1. Set the app’s deployment target to iOS 16.4 or later. Run this command in Terminal to configure the `revosurge` package registry for your macOS user.
+
+   ```sh
+   swift package-registry set --global --scope revosurge https://sdk.revosurge.com/swift
+   ```
+
+2. In Xcode, choose **File → Add Package Dependencies…**, enter the package ID `revosurge.adflow-admob-adapter` in the search field and press Return. Select **Exact Version → 0.1.0**, click **Add Package**, and add **AdFlowAdMobAdapter** to the app target. SwiftPM also resolves Google Mobile Ads 13.10.0 and Prebid Mobile 3.4.1.
+
+   To install locally, extract the [0.1.0 package ZIP](https://sdk.revosurge.com/swift/revosurge/adflow-admob-adapter/0.1.0.zip). Choose **Add Package Dependencies… → Add Local…**, select the folder containing `Package.swift`, and add the same product to the app target. Team members and CI must be able to access the folder at the same relative path.
+
+3. In the app target’s **Build Settings → Other Linker Flags**, keep `$(inherited)` and add `-ObjC` for both Debug and Release so AdMob can load the adapter by class name.
+4. In the app target’s **Build Settings → Info.plist File**, find the plist path (for example, `App/Info.plist`). Open that file, check that `GADApplicationIdentifier` contains your iOS AdMob App ID, and add `AdFlowAccountID` as a String containing the account ID supplied by RevoSurge.
+
+</template>
+</AdFlowMobileGuide>
 
 ## Interstitial (Prebid-rendered) {#pbm-interstitial}
 

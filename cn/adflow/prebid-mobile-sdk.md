@@ -11,7 +11,53 @@ import AdFlowMobileGuide from './app-guide/AdFlowMobileGuide.vue'
 
 在 Android 或 iOS App 中接入 AdFlow。先选 App 已使用的广告技术，再按广告格式查看安装、请求与渲染。
 
-<AdFlowMobileGuide faq-url="./mobile-app-qa" />
+<AdFlowMobileGuide faq-url="./mobile-app-qa">
+<template #admob-android>
+
+先查看项目已有的 Gradle 配置文件。Groovy 项目使用根目录的 `settings.gradle` 和应用模块的 `app/build.gradle`。Kotlin DSL 项目对应的文件为 `settings.gradle.kts` 和 `app/build.gradle.kts`。以下两段配置适用于这两种格式。
+
+1. 在应用模块的构建文件中确认 `minSdk` 至少为 24，`compileSdk` 至少为 37。打开根目录的 `settings.gradle` 或 `settings.gradle.kts`，在 `dependencyResolutionManagement` 的 `repositories` 中添加以下 Maven 仓库，并保留 `google()` 和 `mavenCentral()`。
+
+   ```kotlin
+   maven {
+       url = uri("https://sdk.revosurge.com/maven/")
+       content { includeGroup("com.revosurge.adflow.admob") }
+   }
+   ```
+
+2. 打开 `app/build.gradle` 或 `app/build.gradle.kts`，在现有的 `dependencies` 块中添加 adapter，然后执行 **Sync Project with Gradle Files**。Gradle 会同时解析 Google Mobile Ads 25.5.0 和 Prebid Mobile 3.4.1。
+
+   ```kotlin
+   implementation("com.revosurge.adflow.admob:adapter:0.1.0")
+   ```
+
+3. 在 `app/src/main/AndroidManifest.xml` 的 `<application>` 中确认 AdMob App ID，并填入 RevoSurge 提供的 AdFlow account ID。
+
+   ```xml
+   <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID"
+              android:value="YOUR_ADMOB_APP_ID" />
+   <meta-data android:name="com.revosurge.adflow.admob.ACCOUNT_ID"
+              android:value="YOUR_ADFLOW_ACCOUNT_ID" />
+   ```
+
+</template>
+<template #admob-ios>
+
+1. 将应用的最低部署版本设为 iOS 16.4 或更高版本。在终端执行以下命令，为当前 macOS 用户配置 `revosurge` 软件包注册表。
+
+   ```sh
+   swift package-registry set --global --scope revosurge https://sdk.revosurge.com/swift
+   ```
+
+2. 在 Xcode 中选择 **File → Add Package Dependencies…**，在搜索框输入软件包 ID `revosurge.adflow-admob-adapter` 并按回车。选择 **Exact Version → 0.1.0**，点击 **Add Package**，将 **AdFlowAdMobAdapter** 添加到应用 target。SwiftPM 会同时解析 Google Mobile Ads 13.10.0 和 Prebid Mobile 3.4.1。
+
+   如需从本地安装，解压 [0.1.0 软件包 ZIP](https://sdk.revosurge.com/swift/revosurge/adflow-admob-adapter/0.1.0.zip)，选择 **Add Package Dependencies… → Add Local…**，打开包含 `Package.swift` 的文件夹，将同一产品添加到应用 target。团队成员和 CI 需要能通过相同的相对路径访问该文件夹。
+
+3. 在应用 target 的 **Build Settings → Other Linker Flags** 中保留 `$(inherited)`，并为 Debug 和 Release 添加 `-ObjC`，以便 AdMob 按类名加载 adapter。
+4. 在应用 target 的 **Build Settings → Info.plist File** 中查看实际路径（例如 `App/Info.plist`）。打开该文件，确认 `GADApplicationIdentifier` 包含 iOS 的 AdMob App ID，再添加 String 类型的 `AdFlowAccountID`，填入 RevoSurge 提供的 AdFlow account ID。
+
+</template>
+</AdFlowMobileGuide>
 
 ## 完整示例 {#pbm-complete-example}
 
