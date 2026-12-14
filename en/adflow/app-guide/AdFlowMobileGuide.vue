@@ -1,7 +1,6 @@
 <script setup>
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue';
 import { admob, contentLinks, examples, initialisation, routes, sdkDocs } from './content.mjs';
-import { admobAdapters } from '../../../cn/adflow/app-guide/admob-adapter.mjs';
 import '../../../cn/adflow/app-guide/guide.css';
 
 defineProps({ faqUrl: { type: String, default: contentLinks.faq } });
@@ -131,7 +130,6 @@ onUnmounted(() => window.removeEventListener('hashchange', restoreView));
             <span class="af-step-copy">{{ detail }}</span>
           </li>
         </ol>
-        <p v-if="routeId === 'admob'">In AdMob, open the mediation group for the matching platform and format and add a Custom Event. Set Class Name to the registered AdFlow adapter class and Parameter to the AdFlow Placement ID. <a href="https://support.google.com/admob/answer/3083407?hl=en">See the official AdMob setup guide</a></p>
       </section>
 
       <section class="af-subsection" aria-labelledby="pbm-reference-app-source">
@@ -150,8 +148,21 @@ onUnmounted(() => window.removeEventListener('hashchange', restoreView));
             <div class="af-example">
               <h4>{{ admob.labels[0] }}</h4>
               <div class="af-example-body">
+                <slot :name="'admob-' + platform" />
                 <p>{{ admob.labels[1] }}</p>
                 <div class="af-code"><div><span>{{ admob.initialisationTitle }}</span><button type="button" @click="copyCode(admob.initialisation[platform])">Copy code</button></div><pre tabindex="0"><code>{{ admob.initialisation[platform] }}</code></pre></div>
+              </div>
+            </div>
+            <div class="af-example">
+              <h4>Configure the AdMob Custom Event</h4>
+              <div class="af-example-body">
+                <p>In AdMob, open the mediation group for {{ platform === 'ios' ? 'iOS' : 'Android' }}, {{ activeFormat.name }}, and the ad unit you will request. Add a Custom Event to its waterfall.</p>
+                <ul>
+                  <li><strong>Label</strong> — Enter a name you can recognize in Ad Inspector, such as AdFlow {{ activeFormat.name }}.</li>
+                  <li><strong>Class Name</strong> — <code>{{ admob.classes[format][platform] }}</code></li>
+                  <li><strong>Parameter</strong> — Enter the AdFlow placement ID supplied by RevoSurge for this ad unit.</li>
+                </ul>
+                <a href="https://support.google.com/admob/answer/3083407?hl=en">See the AdMob setup guide</a>
               </div>
             </div>
             <div class="af-example">
@@ -159,14 +170,7 @@ onUnmounted(() => window.removeEventListener('hashchange', restoreView));
               <div class="af-example-body">
                 <p>{{ admob.labels[3] }} {{ admob.formats[format] }}</p>
                 <div class="af-code"><div><span>{{ platform === 'android' ? 'Kotlin' : 'Swift' }}</span><button type="button" @click="copyCode(rawCode)">Copy code</button></div><pre tabindex="0"><code>{{ rawCode }}</code></pre></div>
-              </div>
-            </div>
-          <div class="af-example">
-              <h4>AdFlow Custom Event adapter</h4>
-              <div class="af-example-body">
-                <p>AdMob passes the mapping Parameter to the adapter. Replace YOUR_ADFLOW_PLACEMENT_ID with the AdFlow placement ID and configure YOUR_ADFLOW_ACCOUNT_ID in the app adapter or build configuration. Reuse the adapter for new placements under the same account. The app requests ads through Prebid Mobile. Web pages load adflow.js.</p>
-                <div class="af-code"><div><span>{{ platform === 'android' ? 'Kotlin' : 'Swift' }}</span><button type="button" @click="copyCode(admobAdapters[format][platform])">Copy code</button></div><pre tabindex="0"><code>{{ admobAdapters[format][platform] }}</code></pre></div>
-                <p>Initialize Prebid Mobile with the PBS endpoint before requesting an ad. The Banner listener hands the loaded view to AdMob. Implement createNativeRequest to declare Native assets, and completeNativeLoad to map the assets or report no fill. Forward impressions and clicks through the AdMob event delegate for each format.</p>
+                <p>Send a request on a test device, then open its waterfall in Ad Inspector. Check the AdFlow class and its response to confirm AdMob called the adapter. Verify fill and impression recording separately.</p>
               </div>
             </div>
           </div>

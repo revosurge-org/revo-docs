@@ -26,7 +26,7 @@ export const routes = [
       ['核對展示與計量', '橫幅看 SDK 加載結果；原生卡片核對素材、展示及曝光與點按視圖註冊。'],
     ],
   },
-  {"id": "admob", "name": "AdMob Mediation", "setup": [["安裝與初始化 SDK", "配置對應平台的 AdMob App ID，初始化 Google Mobile Ads SDK，並在 App 內整合 Prebid Mobile 和 AdFlow adapter。"], ["對應廣告版位", "在對應平台和格式的聚合群組新增 Custom Event。類別名稱填入 App 註冊的 adapter，參數填入 AdFlow Placement ID。"], ["發出 AdMob 請求", "App 使用對應的 AdMob 廣告單元 ID。瀑布流呼叫 adapter 後，由它向 AdFlow 請求廣告。"], ["載入與呈現", "Banner 將廣告視圖加入容器後載入；Native 將傳回的素材綁定到 NativeAdView。"]]},
+  {"id": "admob", "name": "AdMob Mediation", "setup": [["安裝與初始化 SDK", "安裝 AdFlow AdMob Adapter，設定 AdMob App ID 和 AdFlow account ID，並沿用 App 的 Google Mobile Ads 初始化流程。"], ["對應廣告版位", "在對應平台和格式的聚合群組新增 Custom Event。類別名稱填入該平台和格式的 AdFlow adapter，參數填入 AdFlow Placement ID。"], ["發出 AdMob 請求", "App 使用對應的 AdMob 廣告單元 ID。瀑布流呼叫 adapter 後，由它向 AdFlow 請求廣告。"], ["載入與呈現", "Banner 將廣告視圖加入容器後載入；Native 將傳回的素材綁定到 NativeAdView。"]]},
 ];
 
 export const sdkDocs = {
@@ -177,15 +177,19 @@ export const contentLinks = {
 };
 
 export const admob = {
+  classes: {
+    banner: { android: 'com.revosurge.adflow.admob.adapter.AdFlowBannerAdapter', ios: 'AdFlowBannerAdapter' },
+    native: { android: 'com.revosurge.adflow.admob.adapter.AdFlowNativeAdapter', ios: 'AdFlowNativeAdapter' },
+  },
   "labels": [
     "安裝與初始化",
-    "Android 在 AndroidManifest.xml 設定 com.google.android.gms.ads.APPLICATION_ID。iOS 在 Info.plist 設定 GADApplicationIdentifier。初始化 Google Mobile Ads SDK 後，再載入已綁定 Custom Event 的廣告單元。 請將範例中的 App ID 和廣告單元 ID 替換為對應平台的值。",
+    "沿用 App 的 Google Mobile Ads 初始化流程。若已在啟動時初始化，直接使用已設定 Custom Event 的廣告單元發出請求。",
     "載入廣告程式碼範例",
     "以下片段從 SDK 初始化完成開始。adUnitId 是目前平台的 AdMob 廣告單元 ID。"
   ],
   "formats": {
     "banner": "使用 Banner 廣告單元與 Banner adapter，核對請求、容器及素材尺寸。範例使用 300 × 100 的固定尺寸。",
-    "native": "使用 Native advanced 廣告單元與 Native adapter。載入後綁定標題、主圖和內文，並註冊可點擊視圖。"
+    "native": "使用 Native advanced 廣告單元載入圖片型 Native 廣告。載入後綁定標題、主圖和內文，並註冊可點擊視圖。"
   },
   "examples": {
     "banner": {
