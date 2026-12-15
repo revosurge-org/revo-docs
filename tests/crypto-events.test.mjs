@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { mockDocs, event, fixture } from './catalog-fixture.mjs'
 import assert from 'node:assert/strict'
 import { before, after, test } from 'node:test'
@@ -308,3 +309,32 @@ test('reading window, sunset links, live refresh, rollback and stale or corrupt 
     assert.equal(await select.inputValue(), 'igaming@5')
   } finally { await page.close() }
 })
+
+for (const [locale, label] of Object.entries({ en: 'Also accepted', cn: '兼容写法', hk: '相容寫法' })) {
+  test(locale + ' shows alternate paths only in the reference table', async () => {
+    const page = await browser.newPage()
+    try {
+      const file = process.env.ALIAS_CATALOG_FILE
+      const data = file ? JSON.parse(readFileSync(file, 'utf8')) : fixture()
+      const preset = data.presets.find(p => p.presetKey === (file ? 'igaming' : 'general.core'))
+      const example = preset.releases.find(r => r.docsTag === 'recommend').events.find(e => e.name === 'deposit_failed')
+      const amount = example.fields.find(f => f.path === 'amount')
+      if (!file) amount.aliases = ['context.attempted_amount', 'context.old.value']
+      assert.deepEqual(amount.aliases, ['context.attempted_amount', 'context.old.value'])
+      await mockDocs(page, data)
+      await page.goto(origin + '/' + locale + '/tracking/events/events-' + (file ? 'igaming' : 'standard'))
+      await page.locator('.epx__pill').getByText('deposit_failed', { exact: true }).click()
+      const aliases = await page.locator('.catalog .aliases').innerText()
+      assert.ok(aliases.includes(label))
+      for (const path of amount.aliases) assert.ok(aliases.includes(path))
+      const section = page.locator('section').filter({ has: page.locator('h3 code', { hasText: 'deposit_failed' }) }).last()
+      const query = await section.locator('.language-bash code').innerText()
+      assert.equal(query.match(/context\.amount=/g)?.length, 1)
+      assert.doesNotMatch(query, /attempted_amount|old\.value/)
+      const json = JSON.parse(await section.locator('.language-json code').innerText())
+      assert.deepEqual(json, JSON.parse(await page.locator('.epx__code code').innerText()))
+      assert.equal(json.context.amount, amount.value)
+      assert.ok(!('old' in json.context || 'attempted_amount' in json.context))
+    } finally { await page.close() }
+  })
+}

@@ -9,7 +9,7 @@ import {
 const props = defineProps<{ scope: Scope; lang: Lang }>()
 const text = {
   en: {
-    version: 'Reading version', refresh: 'Refresh', loading: 'Loading catalog…', error: 'Refresh failed.',
+    aliases: 'Also accepted', version: 'Reading version', refresh: 'Refresh', loading: 'Loading catalog…', error: 'Refresh failed.',
     retained: 'Showing the last complete catalog.', empty: 'No supported version available.',
     ended: 'Support ended for', unavailable: 'Version unavailable', use: 'Open', preferred: 'For new integrations, use',
     active: 'Active release', field: 'Field', type: 'Type', req: 'Requirement', desc: 'Description',
@@ -17,7 +17,7 @@ const text = {
     example: 'Request examples', moved: 'For financial events see Standard events.',
   },
   cn: {
-    version: '阅读版本', refresh: '刷新', loading: '正在加载目录…', error: '刷新失败。',
+    aliases: '兼容写法', version: '阅读版本', refresh: '刷新', loading: '正在加载目录…', error: '刷新失败。',
     retained: '当前显示上次完整加载的目录。', empty: '暂无可查阅版本。',
     ended: '已停止支持', unavailable: '该版本不在可查范围内', use: '查看', preferred: '新接入请使用',
     active: '生效版本', field: '字段', type: '类型', req: '要求', desc: '说明',
@@ -25,7 +25,7 @@ const text = {
     example: '请求示例', moved: '资金事件请查看标准事件。',
   },
   hk: {
-    version: '閱讀版本', refresh: '重新整理', loading: '正在載入目錄…', error: '更新失敗。',
+    aliases: '相容寫法', version: '閱讀版本', refresh: '重新整理', loading: '正在載入目錄…', error: '更新失敗。',
     retained: '目前顯示上次完整載入的目錄。', empty: '暫無可查閱版本。',
     ended: '已停止支援', unavailable: '該版本不在可查範圍內', use: '查看', preferred: '新接入請使用',
     active: '生效版本', field: '欄位', type: '類型', req: '要求', desc: '說明',
@@ -120,7 +120,14 @@ onMounted(async () => {
             <thead><tr><th>{{ t.field }}</th><th>{{ t.type }}</th><th>{{ t.req }}</th><th>{{ t.desc }}</th></tr></thead>
             <tbody>
               <tr v-for="f in event.fields" :key="fieldLocation(f)">
-                <td><code>{{ fieldLocation(f) }}</code></td><td>{{ f.type }}</td><td>{{ t[f.req] }}</td>
+                <td>
+                  <code>{{ fieldLocation(f) }}</code>
+                  <div v-if="f.aliases?.length" class="aliases">
+                    {{ t.aliases }}
+                    <div v-for="alias in f.aliases" :key="alias"><code>{{ alias }}</code></div>
+                  </div>
+                </td>
+                <td>{{ f.type }}</td><td>{{ t[f.req] }}</td>
                 <td>{{ tr(f.desc) }} <code v-if="f.enumValues">{{ f.enumValues.join(' · ') }}</code></td>
               </tr>
             </tbody>
@@ -144,6 +151,7 @@ onMounted(async () => {
 .toolbar { justify-content: space-between; background: var(--vp-c-bg-soft); padding: 14px 16px; border-radius: 10px; }
 .catalog select { appearance: auto; background: var(--vp-c-bg); padding: 6px 10px; border: 1px solid var(--vp-c-divider); border-radius: 6px; }
 .catalog button { color: var(--vp-c-brand-1); font-weight: 600; padding: 4px 8px; }
+.aliases { margin-top: 6px; color: var(--vp-c-text-2); font-size: 13px; overflow-wrap: anywhere; }
 .meta { color: var(--vp-c-text-2); font-size: 13px; margin: 8px 0 18px; }
 .notice, [role="alert"] { background: var(--vp-c-warning-soft); padding: 12px 16px; border-radius: 8px; }
 .catalog [id] { scroll-margin-top: 90px; }

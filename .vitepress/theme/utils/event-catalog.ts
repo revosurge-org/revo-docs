@@ -12,6 +12,8 @@ export interface I18n {
 
 export interface FieldDef {
   path: string
+  /** Full alternative input paths. Only slot + path drives request generation. */
+  aliases?: string[]
   slot: Slot
   type: FieldType
   req: Req
@@ -50,11 +52,26 @@ function validField(f: FieldDef) {
   return f.path.split('.').every(safeKey) && ['identity', 'context', 'envelope'].includes(f.slot)
     && ['String', 'Number', 'Boolean'].includes(f.type) && typeof f.value === f.type.toLowerCase()
     && ['required', 'suggested', 'optional', 'required_if_no_client_user_id'].includes(f.req)
+    && (f.aliases === undefined || (f.slot === 'context' && Array.isArray(f.aliases)
+      && f.aliases.every(a => typeof a === 'string' && a.startsWith('context.') && a.split('.').every(safeKey))))
     && typeof f.desc.en === 'string' && (!f.enumValues || (Array.isArray(f.enumValues) && f.enumValues.includes(f.value)))
+}
+function validPaths(fields: FieldDef[]) {
+  if (!fields.some(f => f.aliases?.length)) return unique(fields.map(fieldLocation))
+  const paths = fields.flatMap(f => [fieldLocation(f), ...(f.aliases ?? [])])
+  const names = new Set(paths)
+  return unique(paths) && paths.every(path => {
+    const parts = path.split('.')
+    while (parts.length > 1) {
+      parts.pop()
+      if (names.has(parts.join('.'))) return false
+    }
+    return true
+  })
 }
 function validEvent(e: EventDef) {
   return safeKey(e.name) && typeof e.categoryLabel.en === 'string'
-    && Array.isArray(e.fields) && unique(e.fields.map(fieldLocation)) && e.fields.every(validField)
+    && Array.isArray(e.fields) && e.fields.every(validField) && validPaths(e.fields)
     && e.fields.some(f => fieldLocation(f) === 'event' && f.value === e.name)
     && e.fields.some(f => fieldLocation(f) === 'timestamp' && f.type === 'Number')
 }
@@ -147,7 +164,7 @@ export function postback(e: EventDef) {
     'curl --get "$MMP_ORIGIN/v2/pb/$CONNECTION_ID/events"',
     '  --data-urlencode "k=$POSTBACK_KEY"',
     "  --data-urlencode 'dryrun=1'",
-    "  --data-urlencode 'event_id=example-" + e.name + "-001'",
+    ...(e.fields.some(f => fieldLocation(f) === 'event_id') ? [] : ["  --data-urlencode 'event_id=example-" + e.name + "-001'"]),
     ...e.fields.map(f => '  --data-urlencode ' + shellQuote(fieldLocation(f) + '=' + f.value)),
   ]
   return parts.join(' \\\n')
