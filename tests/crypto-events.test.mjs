@@ -1,3 +1,4 @@
+import { mockDocs, event, fixture } from './catalog-fixture.mjs'
 import assert from 'node:assert/strict'
 import { before, after, test } from 'node:test'
 import { spawn } from 'node:child_process'
@@ -65,6 +66,7 @@ for (const locale of ['en', 'cn', 'hk']) {
   test(`${locale}: Crypto chips generate scoped, typed payloads`, async () => {
     const context = await browser.newContext({ permissions: ['clipboard-read', 'clipboard-write'] })
     const page = await context.newPage()
+    await mockDocs(page)
     const errors = []
     page.on('pageerror', error => errors.push(error.message))
     const payload = async () => JSON.parse(await page.locator('.epx__code code').innerText())
@@ -125,6 +127,7 @@ for (const locale of ['en', 'cn', 'hk']) {
 
   test(`${locale}: Standard financial events use the unified fields`, async () => {
     const page = await browser.newPage()
+    await mockDocs(page)
     try {
       await page.goto(`${origin}/${locale}/tracking/events/events-standard`)
       const pills = page.locator('.epx__pill')
@@ -154,6 +157,7 @@ for (const locale of ['en', 'cn', 'hk']) {
 
   test(`${locale}: revised catalog events generate matching full and required payloads`, async () => {
     const page = await browser.newPage()
+    await mockDocs(page)
     try {
       for (const [scope, events] of Object.entries(updatedEventFields)) {
         await page.goto(`${origin}/${locale}/tracking/events/events-${scope}`)
@@ -185,6 +189,7 @@ for (const locale of ['en', 'cn', 'hk']) {
 
   test(`${locale}: Standard explorer excludes retired events`, async () => {
     const page = await browser.newPage()
+    await mockDocs(page)
     try {
       await page.goto(`${origin}/${locale}/tracking/events/events-standard`)
       const pills = page.locator('.epx__pill')
@@ -202,6 +207,7 @@ for (const locale of ['en', 'cn', 'hk']) {
 
   test(`${locale}: iGaming explorer generates typed lottery settlement payloads`, async () => {
     const page = await browser.newPage()
+    await mockDocs(page)
     try {
       if (locale === 'en') {
         await page.goto(`${origin}/${locale}/tracking/events/events-igaming`)
@@ -251,3 +257,54 @@ for (const locale of ['en', 'cn', 'hk']) {
     }
   })
 }
+
+test('reading window, sunset links, live refresh, rollback and stale or corrupt responses', async () => {
+  const data = fixture()
+  const preset = data.presets[1]
+  preset.activeReleaseVersion = 7
+  preset.releases = ['sunset', 'deprecated', 'sunset', 'deprecated', 'deprecated', 'recommend', null].map((docsTag, i) =>
+    ({ releaseVersion: i + 1, docsTag, events: [event('order', { ['field_' + (i + 1)]: i + 1 })] }))
+  const page = await browser.newPage()
+  const state = await mockDocs(page, data)
+  try {
+    const url = origin + '/en/tracking/events/events-igaming'
+    await page.goto(url + '?version=igaming@3')
+    await page.locator('.notice').waitFor()
+    assert.match(await page.locator('.notice').innerText(), /Support ended.*igaming@3.*igaming@6/)
+    assert.equal(await page.locator('.epx').count(), 0)
+    await page.locator('.notice button').click()
+    const select = page.locator('.catalog select')
+    assert.deepEqual(await select.locator('option').evaluateAll(opts => opts.map(o => o.value)), ['igaming@6', 'igaming@5', 'igaming@4'])
+    await select.selectOption('igaming@4')
+    assert.match(await page.locator('.notice').innerText(), /deprecated.*igaming@6/)
+    for (const selector of ['.epx__code', '.catalog section table:last-of-type', '.language-json', '.language-bash']) {
+      assert.match(await page.locator(selector).last().textContent(), /field_4/)
+    }
+    const reload = async () => {
+      await page.locator('.toolbar button').click()
+      await page.locator('.catalog[aria-busy=false]').waitFor()
+    }
+    data.revision++
+    preset.releases[3].docsTag = 'sunset'
+    state.fail = true
+    await reload()
+    assert.match(await page.locator('.catalog [role=alert]').innerText(), /last complete/)
+    state.fail = false
+    state.corrupt = true
+    await reload()
+    assert.match(await page.locator('.epx__code').innerText(), /field_4/)
+    state.corrupt = false
+    await reload()
+    await page.locator('.notice button').click()
+    assert.equal(await select.inputValue(), 'igaming@6')
+    data.revision++
+    preset.activeReleaseVersion = 5
+    preset.releases[5].docsTag = 'deprecated'
+    preset.releases[4].docsTag = 'recommend'
+    await reload()
+    assert.equal(await select.inputValue(), 'igaming@5')
+    state.data = fixture()
+    await reload()
+    assert.equal(await select.inputValue(), 'igaming@5')
+  } finally { await page.close() }
+})
