@@ -1,6 +1,6 @@
 # Choose an integration method
 
-Choose a guide based on whether your website already uses Google Ad Manager (GAM) and how you run auctions and render ads.
+Choose a guide for your platform. For websites, check whether you use Google Ad Manager (GAM) and how you run auctions and render ads.
 
 ## Website integration
 
@@ -18,6 +18,12 @@ Choose a guide based on whether your website already uses Google Ad Manager (GAM
 Use the Prebid Mobile SDK to integrate Banner and Native ads in an Android or iOS app.
 
 - [Mobile App integration (Prebid Mobile SDK)](./prebid-mobile-sdk)
+
+## Telegram Mini App {#telegram-mini-app}
+
+Use the TMA SDK for Banner ads. To check Native support in the Telegram WebView, test the Web Tag on a separate page.
+
+- [Telegram Mini App integration](./adflow-tma-sdk)
 
 ## Your own GAM {#gam}
 

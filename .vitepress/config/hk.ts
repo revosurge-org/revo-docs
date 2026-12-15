@@ -116,6 +116,7 @@ export const hk: DefaultTheme.Config = {
             { text: '自有 GAM + AdFlow JS Tag（無 Prebid.js）', link: '/hk/adflow/gam-adflow-sdk' },
             { text: '網站透過 Prebid.js 接入 AdFlow S2S', link: '/hk/adflow/s2s-integration' },
             { text: '移動端 App 接入（Prebid Mobile SDK）', link: '/hk/adflow/prebid-mobile-sdk' },
+            { text: 'Telegram Mini App 接入指南', link: '/hk/adflow/adflow-tma-sdk' },
           ]
         },
         { text: '3. 驗證接入與上線', link: '/hk/adflow/verify-and-launch' },
@@ -134,6 +135,7 @@ export const hk: DefaultTheme.Config = {
             { text: '安裝檢查失敗', link: '/hk/adflow/install-check-qa' },
             { text: '有請求，但沒有廣告顯示', link: '/hk/adflow/no-ad-display' },
             { text: '報表沒有資料或數字不一致', link: '/hk/adflow/report-data-issues' },
+            { text: 'Telegram Mini App 常見問答', link: '/hk/adflow/tma-qa' },
             { text: '移動端 App 常見問答', link: '/hk/adflow/mobile-app-qa' }
           ]
         },

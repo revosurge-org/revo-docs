@@ -23,6 +23,10 @@
 <td><a href="./report-data-issues">报表没数据或数据对不上</a></td>
 </tr>
 <tr>
+<td>Telegram 小程序无法启动或广告位空白</td>
+<td><a href="./tma-qa">Telegram Mini App 常见问答</a></td>
+</tr>
+<tr>
 <td>想单独测试某种格式或 S2S 连接</td>
 <td><a href="./debuggers">调试工具</a></td>
 </tr>

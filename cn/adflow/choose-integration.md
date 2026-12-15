@@ -29,6 +29,12 @@
 
 - [移动端 App 接入（Prebid Mobile SDK）](./prebid-mobile-sdk)
 
+## Telegram Mini App {#telegram-mini-app}
+
+使用 TMA SDK 接入 Banner。要验证 Telegram WebView 中的 Native 展示，请在独立页面使用 Web Tag 测试。
+
+- [Telegram Mini App 接入指南](./adflow-tma-sdk)
+
 ## 自有 GAM {#gam}
 
 <div aria-label="表格" class="adflow-table" role="region" tabindex="0"><table>

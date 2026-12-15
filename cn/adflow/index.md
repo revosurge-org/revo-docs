@@ -4,7 +4,7 @@ pageClass: adflow-doc-page
 
 # 从这里开始：上线你的第一个广告位
 
-如果你负责网站广告变现，可以在这里选择接入方式、验证第一条广告，并找到上线后的报表和账单。
+如果你负责网站、移动 App 或 Telegram 小程序的广告变现，可以在这里选择接入方式、验证第一条广告，并找到上线后的报表和账单。
 
 <div class="adflow-task-grid">
 <a class="adflow-task" href="./create-placement"><strong>第一次接入</strong><span>准备账号和第一个广告位</span></a>
@@ -12,6 +12,7 @@ pageClass: adflow-doc-page
 <a class="adflow-task" href="./install-check-qa"><strong>安装检查失败</strong><span>检查目标页面、代码与真实请求</span></a>
 <a class="adflow-task" href="./billing"><strong>我要查账单</strong><span>查看每日应收与月度对账方式</span></a>
 <a class="adflow-task" href="./prebid-mobile-sdk"><strong>接入 Android 或 iOS App</strong><span>接入 Banner 或 Native，并验证竞价请求</span></a>
+<a class="adflow-task" href="./adflow-tma-sdk"><strong>接入 Telegram Mini App</strong><span>配置机器人菜单，在手机上验证 Banner</span></a>
 </div>
 
 ## 首次上线清单

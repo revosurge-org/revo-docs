@@ -116,6 +116,7 @@ export const en: DefaultTheme.Config = {
             { text: 'Your own GAM + AdFlow JS Tag (without Prebid.js)', link: '/en/adflow/gam-adflow-sdk' },
             { text: 'Connect AdFlow S2S through Prebid.js', link: '/en/adflow/s2s-integration' },
             { text: 'Mobile App integration (Prebid Mobile SDK)', link: '/en/adflow/prebid-mobile-sdk' },
+            { text: 'Telegram Mini App integration', link: '/en/adflow/adflow-tma-sdk' },
           ]
         },
         { text: '3. Verify and launch', link: '/en/adflow/verify-and-launch' },
@@ -134,6 +135,7 @@ export const en: DefaultTheme.Config = {
             { text: 'Installation check failed', link: '/en/adflow/install-check-qa' },
             { text: 'Requests are sent but no ad appears', link: '/en/adflow/no-ad-display' },
             { text: 'Report data is missing or mismatched', link: '/en/adflow/report-data-issues' },
+            { text: 'Telegram Mini App FAQ', link: '/en/adflow/tma-qa' },
             { text: 'Mobile App FAQ', link: '/en/adflow/mobile-app-qa' }
           ]
         },

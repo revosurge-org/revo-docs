@@ -4,7 +4,7 @@ pageClass: adflow-doc-page
 
 # 從這裡開始：上線你的第一個廣告版位
 
-本手冊適用於負責網站廣告變現的發布商。首次上線需準備廣告版位、完成接入，並分別確認請求、實際顯示和報表資料。
+本手冊適用於負責網站、移動端 App 或 Telegram Mini App 廣告變現的發布商。首次上線需準備廣告版位、完成接入，並分別確認請求、實際顯示和報表資料。
 
 <div class="adflow-task-grid">
 <a class="adflow-task" href="./create-placement"><strong>第一次接入</strong><span>準備帳號和第一個廣告版位</span></a>
@@ -12,6 +12,7 @@ pageClass: adflow-doc-page
 <a class="adflow-task" href="./install-check-qa"><strong>安裝檢查失敗</strong><span>檢查頁面、程式碼和真實請求</span></a>
 <a class="adflow-task" href="./billing"><strong>我要查帳單</strong><span>查看每日應收和每月對帳方式</span></a>
 <a class="adflow-task" href="./prebid-mobile-sdk"><strong>接入 Android 或 iOS App</strong><span>接入 Banner 或 Native，並驗證競價請求</span></a>
+<a class="adflow-task" href="./adflow-tma-sdk"><strong>接入 Telegram Mini App</strong><span>設定機械人選單，在手機上驗證 Banner</span></a>
 </div>
 
 ## 首次上線清單

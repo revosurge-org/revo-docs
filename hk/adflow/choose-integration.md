@@ -1,6 +1,6 @@
 # 選擇接入方式
 
-依網站是否已使用 Google Ad Manager（GAM），以及由誰發起競價、顯示廣告，選擇對應的接入指南。
+請先選擇接入平台。網站可依是否已使用 Google Ad Manager（GAM），以及由誰發起競價、顯示廣告，選擇對應的接入指南。
 
 ## 網站接入
 
@@ -18,6 +18,12 @@
 透過 Prebid Mobile SDK 接入 Android 或 iOS App，支援 Banner 和 Native。
 
 - [移動端 App 接入（Prebid Mobile SDK）](./prebid-mobile-sdk)
+
+## Telegram Mini App {#telegram-mini-app}
+
+使用 TMA SDK 接入 Banner。如需驗證 Native 在 Telegram WebView 內的顯示效果，請在獨立頁面使用 Web Tag 測試。
+
+- [Telegram Mini App 接入指南](./adflow-tma-sdk)
 
 ## 自有 GAM {#gam}
 
