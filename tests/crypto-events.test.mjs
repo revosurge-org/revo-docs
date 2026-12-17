@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { mockDocs, event, fixture } from './catalog-fixture.mjs'
 import assert from 'node:assert/strict'
 import { before, after, test } from 'node:test'
 import { spawn } from 'node:child_process'
@@ -65,6 +67,7 @@ for (const locale of ['en', 'cn', 'hk']) {
   test(`${locale}: Crypto chips generate scoped, typed payloads`, async () => {
     const context = await browser.newContext({ permissions: ['clipboard-read', 'clipboard-write'] })
     const page = await context.newPage()
+    await mockDocs(page)
     const errors = []
     page.on('pageerror', error => errors.push(error.message))
     const payload = async () => JSON.parse(await page.locator('.epx__code code').innerText())
@@ -125,6 +128,7 @@ for (const locale of ['en', 'cn', 'hk']) {
 
   test(`${locale}: Standard financial events use the unified fields`, async () => {
     const page = await browser.newPage()
+    await mockDocs(page)
     try {
       await page.goto(`${origin}/${locale}/tracking/events/events-standard`)
       const pills = page.locator('.epx__pill')
@@ -154,6 +158,7 @@ for (const locale of ['en', 'cn', 'hk']) {
 
   test(`${locale}: revised catalog events generate matching full and required payloads`, async () => {
     const page = await browser.newPage()
+    await mockDocs(page)
     try {
       for (const [scope, events] of Object.entries(updatedEventFields)) {
         await page.goto(`${origin}/${locale}/tracking/events/events-${scope}`)
@@ -185,6 +190,7 @@ for (const locale of ['en', 'cn', 'hk']) {
 
   test(`${locale}: Standard explorer excludes retired events`, async () => {
     const page = await browser.newPage()
+    await mockDocs(page)
     try {
       await page.goto(`${origin}/${locale}/tracking/events/events-standard`)
       const pills = page.locator('.epx__pill')
@@ -202,6 +208,7 @@ for (const locale of ['en', 'cn', 'hk']) {
 
   test(`${locale}: iGaming explorer generates typed lottery settlement payloads`, async () => {
     const page = await browser.newPage()
+    await mockDocs(page)
     try {
       if (locale === 'en') {
         await page.goto(`${origin}/${locale}/tracking/events/events-igaming`)
@@ -249,5 +256,97 @@ for (const locale of ['en', 'cn', 'hk']) {
     } finally {
       await page.close()
     }
+  })
+}
+
+test('reading window, sunset links, live refresh, rollback and stale or corrupt responses', async () => {
+  const data = fixture()
+  const preset = data.presets[1]
+  preset.activeReleaseVersion = 7
+  preset.releases = ['sunset', 'deprecated', 'sunset', 'deprecated', 'deprecated', 'recommend', null].map((docsTag, i) =>
+    ({ releaseVersion: i + 1, docsTag, events: [event('order', { ['field_' + (i + 1)]: i + 1 })] }))
+  const page = await browser.newPage()
+  const state = await mockDocs(page, data)
+  try {
+    const url = origin + '/en/tracking/events/events-igaming'
+    await page.goto(url + '?version=igaming@3')
+    await page.locator('.notice').waitFor()
+    assert.match(await page.locator('.notice').innerText(), /Support ended.*v3.*v6/)
+    assert.equal(await page.locator('.epx').count(), 0)
+    await page.locator('.notice button').click()
+    const picker = page.locator('.catalog-header .version-picker')
+    const trigger = picker.locator('summary')
+    const version = trigger.locator('.version-number')
+    const options = picker.locator('.version-option')
+    assert.equal(await page.locator('.catalog-header h1').getAttribute('id'), 'igaming-events')
+    await trigger.press('Enter')
+    assert.deepEqual(await options.locator('.version-number').allTextContents(), ['v6', 'v5', 'v4'])
+    assert.deepEqual(await options.locator('.version-tag').allTextContents(), ['Recommended', 'Deprecated', 'Deprecated'])
+    assert.equal(await picker.locator('.version-option[aria-current="true"] .version-number').innerText(), 'v6')
+    await trigger.press('Escape')
+    assert.ok(await options.first().isHidden())
+    await trigger.press('Enter')
+    await options.getByText('v4', { exact: true }).click()
+    assert.equal(new URL(page.url()).searchParams.get('version'), 'igaming@4')
+    assert.equal(await trigger.locator('.version-tag').innerText(), 'Deprecated')
+    assert.match(await page.locator('.notice').innerText(), /Deprecated.*v6/)
+    for (const selector of ['.epx__code', '.catalog section table:last-of-type', '.language-json', '.language-bash']) {
+      assert.match(await page.locator(selector).last().textContent(), /field_4/)
+    }
+    const reload = async () => {
+      await page.locator('.catalog-header .refresh').click()
+      await page.locator('.catalog[aria-busy=false]').waitFor({ state: 'attached' })
+    }
+    data.revision++
+    preset.releases[3].docsTag = 'sunset'
+    state.fail = true
+    await reload()
+    assert.match(await page.getByRole('alert').innerText(), /last complete/)
+    state.fail = false
+    state.corrupt = true
+    await reload()
+    assert.match(await page.locator('.epx__code').innerText(), /field_4/)
+    state.corrupt = false
+    await reload()
+    await page.locator('.notice button').click()
+    assert.equal(await version.innerText(), 'v6')
+    data.revision++
+    preset.activeReleaseVersion = 5
+    preset.releases[5].docsTag = 'deprecated'
+    preset.releases[4].docsTag = 'recommend'
+    await reload()
+    assert.equal(await version.innerText(), 'v5')
+    state.data = fixture()
+    await reload()
+    assert.equal(await version.innerText(), 'v5')
+  } finally { await page.close() }
+})
+
+for (const [locale, label] of Object.entries({ en: 'Also accepted', cn: '兼容写法', hk: '相容寫法' })) {
+  test(locale + ' shows alternate paths only in the reference table', async () => {
+    const page = await browser.newPage()
+    try {
+      const file = process.env.ALIAS_CATALOG_FILE
+      const data = file ? JSON.parse(readFileSync(file, 'utf8')) : fixture()
+      const preset = data.presets.find(p => p.presetKey === (file ? 'igaming' : 'general.core'))
+      const example = preset.releases.find(r => r.docsTag === 'recommend').events.find(e => e.name === 'deposit_failed')
+      const amount = example.fields.find(f => f.path === 'amount')
+      if (!file) amount.aliases = ['context.attempted_amount', 'context.old.value']
+      assert.deepEqual(amount.aliases, ['context.attempted_amount', 'context.old.value'])
+      await mockDocs(page, data)
+      await page.goto(origin + '/' + locale + '/tracking/events/events-' + (file ? 'igaming' : 'standard'))
+      await page.locator('.epx__pill').getByText('deposit_failed', { exact: true }).click()
+      const aliases = await page.locator('.catalog .aliases').innerText()
+      assert.ok(aliases.includes(label))
+      for (const path of amount.aliases) assert.ok(aliases.includes(path))
+      const section = page.locator('section').filter({ has: page.locator('h3 code', { hasText: 'deposit_failed' }) }).last()
+      const query = await section.locator('.language-bash code').innerText()
+      assert.equal(query.match(/context\.amount=/g)?.length, 1)
+      assert.doesNotMatch(query, /attempted_amount|old\.value/)
+      const json = JSON.parse(await section.locator('.language-json code').innerText())
+      assert.deepEqual(json, JSON.parse(await page.locator('.epx__code code').innerText()))
+      assert.equal(json.context.amount, amount.value)
+      assert.ok(!('old' in json.context || 'attempted_amount' in json.context))
+    } finally { await page.close() }
   })
 }

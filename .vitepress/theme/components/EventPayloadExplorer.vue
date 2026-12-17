@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import HttpMethod from './HttpMethod.vue'
-import type { EventDef, FieldDef, I18n, Lang, Req, Scope } from '../data/s2s-v3-events'
+import { fieldLocation, groupEvents, isRequired, payload, shellQuote, type EventDef, type I18n, type Lang } from '../utils/event-catalog'
 
 const props = withDefaults(
-  defineProps<{ events: EventDef[]; scope?: Scope; lang?: Lang; baseUrl?: string }>(),
-  { scope: undefined, lang: 'en', baseUrl: 'https://datapulse-api.revosurge.com' }
+  defineProps<{ events: EventDef[]; lang?: Lang; baseUrl?: string }>(),
+  { lang: 'en', baseUrl: 'https://datapulse-api.revosurge.com' }
 )
 
 const UI: Record<Lang, Record<string, string>> = {
@@ -32,68 +32,25 @@ const UI: Record<Lang, Record<string, string>> = {
 const t = (k: string) => UI[props.lang][k] ?? UI.en[k]
 const tr = (v: I18n) => v[props.lang] ?? v.en
 
-const scoped = computed(() =>
-  props.scope ? props.events.filter((e) => e.scope === props.scope) : props.events
-)
+const groups = computed(() => groupEvents(props.events))
 
-const groups = computed(() => {
-  const map = new Map<string, { label: I18n; events: EventDef[] }>()
-  for (const ev of scoped.value) {
-    if (!map.has(ev.category)) map.set(ev.category, { label: ev.categoryLabel, events: [] })
-    map.get(ev.category)!.events.push(ev)
-  }
-  return [...map.values()]
-})
-
-const selectedName = ref(scoped.value[0]?.name ?? '')
+const selectedName = ref(props.events[0]?.name ?? '')
 const requiredOnly = ref(false)
 const copied = ref('')
 
 const current = computed<EventDef | undefined>(
-  () => scoped.value.find((e) => e.name === selectedName.value) ?? scoped.value[0]
+  () => props.events.find((e) => e.name === selectedName.value) ?? props.events[0]
 )
 
-const fieldLocation = (fld: FieldDef) =>
-  fld.slot === 'envelope' ? fld.path : `${fld.slot}.${fld.path}`
-
-const hasRequiredAccountId = computed(() => current.value?.fields.some(
-  fld => fld.slot === 'identity' && fld.path === 'client_user_id' && fld.req === 'required'
-))
-const isRequired = (req: Req) => req === 'required' ||
-  (req === 'required_if_no_client_user_id' && !hasRequiredAccountId.value)
-
-function setPath(obj: Record<string, any>, path: string, value: unknown) {
-  const parts = path.split('.')
-  let cur = obj
-  for (let i = 0; i < parts.length - 1; i++) {
-    cur[parts[i]] = cur[parts[i]] ?? {}
-    cur = cur[parts[i]]
-  }
-  cur[parts[parts.length - 1]] = value
-}
-
-const payloadObj = computed<Record<string, unknown>>(() => {
-  const envelope: Record<string, unknown> = {}
-  const identity: Record<string, unknown> = {}
-  const context: Record<string, unknown> = {}
-  for (const fld of current.value?.fields ?? []) {
-    if (requiredOnly.value && !isRequired(fld.req)) continue
-    if (fld.slot === 'envelope') envelope[fld.path] = fld.value
-    else if (fld.slot === 'identity') identity[fld.path] = fld.value
-    else setPath(context, fld.path, fld.value)
-  }
-  return { ...envelope, identity, context }
-})
-
-const jsonText = computed(() => JSON.stringify(payloadObj.value, null, 2))
+const jsonText = computed(() => current.value ? JSON.stringify(payload(current.value, requiredOnly.value), null, 2) : '')
 
 const curlText = computed(() => {
   const body = jsonText.value.split('\n').map((l, i) => (i === 0 ? l : '    ' + l)).join('\n')
   return [
     `curl -X POST "${props.baseUrl}/v3/s2s/event" \\`,
     `  -H "Content-Type: application/json" \\`,
-    `  -H "X-API-KEY: dp_test_key_123" \\`,
-    `  -d '${body}'`,
+    `  -H "X-API-KEY: $API_KEY" \\`,
+    `  -d ${shellQuote(body)}`,
   ].join('\n')
 })
 
@@ -112,7 +69,7 @@ async function copy(kind: 'json' | 'curl') {
 <template>
   <section class="epx">
     <nav class="epx__nav">
-      <div v-for="g in groups" :key="g.label.en" class="epx__group">
+      <div v-for="g in groups" :key="g.category" class="epx__group">
         <span class="epx__group-label">{{ tr(g.label) }}</span>
         <div class="epx__pills">
           <button
@@ -156,7 +113,7 @@ async function copy(kind: 'json' | 'curl') {
             <tr
               v-for="fld in current.fields"
               :key="fieldLocation(fld)"
-              :class="{ 'epx__row--dim': requiredOnly && !isRequired(fld.req) }"
+              :class="{ 'epx__row--dim': requiredOnly && !isRequired(current, fld) }"
             >
               <td><code>{{ fieldLocation(fld) }}</code></td>
               <td class="epx__type">{{ fld.type }}</td>
