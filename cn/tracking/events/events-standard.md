@@ -4,7 +4,13 @@ sidebar_label: 标准事件
 description: S2S v3 与 Partner Postback v2 共用的事件定义、字段表和编码示例。
 ---
 
+<EventCatalog scope="standard" lang="cn">
+
+<template #title>
+
 # 标准事件
+
+</template>
 
 **受众：** 工程师、技术集成方
 
@@ -18,7 +24,7 @@ description: S2S v3 与 Partner Postback v2 共用的事件定义、字段表和
 
 选择一个事件以查看其字段和一个可直接发送的信封。切换“仅必填”，然后复制为 JSON 或 cURL。
 
-<EventCatalog scope="standard" lang="cn" />
+</EventCatalog>
 
 ### 注册设备采集规则 {#registration-device}
 

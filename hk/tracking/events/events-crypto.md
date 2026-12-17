@@ -4,7 +4,13 @@ sidebar_label: Crypto 事件
 description: S2S v3 與 Partner Postback v2 共用的事件定義、欄位表和編碼範例。
 ---
 
+<EventCatalog scope="crypto" lang="hk">
+
+<template #title>
+
 # Crypto 事件
+
+</template>
 
 Crypto 事件（`crypto` 預設）適用於加密貨幣交易所和錢包，涵蓋 KYC、交易和獎勵。
 
@@ -19,4 +25,4 @@ Crypto 事件（`crypto` 預設）適用於加密貨幣交易所和錢包，涵�
 
 選擇事件，查看欄位和可直接傳送的請求。切換「僅必填」，然後複製 JSON 或 cURL。
 
-<EventCatalog scope="crypto" lang="hk" />
+</EventCatalog>

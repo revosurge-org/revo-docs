@@ -4,7 +4,13 @@ sidebar_label: 標準事件
 description: S2S v3 與 Partner Postback v2 共用的事件定義、欄位表和編碼範例。
 ---
 
+<EventCatalog scope="standard" lang="hk">
+
+<template #title>
+
 # 標準事件
+
+</template>
 
 **對象：** 工程師、技術整合人員
 
@@ -18,7 +24,7 @@ description: S2S v3 與 Partner Postback v2 共用的事件定義、欄位表和
 
 選擇一個事件以查看其欄位及一個可直接傳送的信封。切換「僅必填」，然後複製為 JSON 或 cURL。
 
-<EventCatalog scope="standard" lang="hk" />
+</EventCatalog>
 
 ### 註冊裝置採集規則 {#registration-device}
 

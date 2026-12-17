@@ -3,7 +3,13 @@ title: "Crypto events"
 description: "Crypto KYC, trading and reward event definitions and fields."
 ---
 
+<EventCatalog scope="crypto" lang="en">
+
+<template #title>
+
 # Crypto events
+
+</template>
 
 
 Crypto events (the `crypto` preset) cover KYC, trading, and rewards for crypto exchanges and wallets.
@@ -19,4 +25,4 @@ Use the **same `identity.client_user_id`** on all events. RevoSurge uses this ID
 
 Pick an event to preview its fields and copy an S2S JSON or cURL example.
 
-<EventCatalog scope="crypto" lang="en" />
+</EventCatalog>

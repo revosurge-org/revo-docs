@@ -271,25 +271,37 @@ test('reading window, sunset links, live refresh, rollback and stale or corrupt 
     const url = origin + '/en/tracking/events/events-igaming'
     await page.goto(url + '?version=igaming@3')
     await page.locator('.notice').waitFor()
-    assert.match(await page.locator('.notice').innerText(), /Support ended.*igaming@3.*igaming@6/)
+    assert.match(await page.locator('.notice').innerText(), /Support ended.*v3.*v6/)
     assert.equal(await page.locator('.epx').count(), 0)
     await page.locator('.notice button').click()
-    const select = page.locator('.catalog select')
-    assert.deepEqual(await select.locator('option').evaluateAll(opts => opts.map(o => o.value)), ['igaming@6', 'igaming@5', 'igaming@4'])
-    await select.selectOption('igaming@4')
-    assert.match(await page.locator('.notice').innerText(), /deprecated.*igaming@6/)
+    const picker = page.locator('.catalog-header .version-picker')
+    const trigger = picker.locator('summary')
+    const version = trigger.locator('.version-number')
+    const options = picker.locator('.version-option')
+    assert.equal(await page.locator('.catalog-header h1').getAttribute('id'), 'igaming-events')
+    await trigger.press('Enter')
+    assert.deepEqual(await options.locator('.version-number').allTextContents(), ['v6', 'v5', 'v4'])
+    assert.deepEqual(await options.locator('.version-tag').allTextContents(), ['Recommended', 'Deprecated', 'Deprecated'])
+    assert.equal(await picker.locator('.version-option[aria-current="true"] .version-number').innerText(), 'v6')
+    await trigger.press('Escape')
+    assert.ok(await options.first().isHidden())
+    await trigger.press('Enter')
+    await options.getByText('v4', { exact: true }).click()
+    assert.equal(new URL(page.url()).searchParams.get('version'), 'igaming@4')
+    assert.equal(await trigger.locator('.version-tag').innerText(), 'Deprecated')
+    assert.match(await page.locator('.notice').innerText(), /Deprecated.*v6/)
     for (const selector of ['.epx__code', '.catalog section table:last-of-type', '.language-json', '.language-bash']) {
       assert.match(await page.locator(selector).last().textContent(), /field_4/)
     }
     const reload = async () => {
-      await page.locator('.toolbar button').click()
-      await page.locator('.catalog[aria-busy=false]').waitFor()
+      await page.locator('.catalog-header .refresh').click()
+      await page.locator('.catalog[aria-busy=false]').waitFor({ state: 'attached' })
     }
     data.revision++
     preset.releases[3].docsTag = 'sunset'
     state.fail = true
     await reload()
-    assert.match(await page.locator('.catalog [role=alert]').innerText(), /last complete/)
+    assert.match(await page.getByRole('alert').innerText(), /last complete/)
     state.fail = false
     state.corrupt = true
     await reload()
@@ -297,16 +309,16 @@ test('reading window, sunset links, live refresh, rollback and stale or corrupt 
     state.corrupt = false
     await reload()
     await page.locator('.notice button').click()
-    assert.equal(await select.inputValue(), 'igaming@6')
+    assert.equal(await version.innerText(), 'v6')
     data.revision++
     preset.activeReleaseVersion = 5
     preset.releases[5].docsTag = 'deprecated'
     preset.releases[4].docsTag = 'recommend'
     await reload()
-    assert.equal(await select.inputValue(), 'igaming@5')
+    assert.equal(await version.innerText(), 'v5')
     state.data = fixture()
     await reload()
-    assert.equal(await select.inputValue(), 'igaming@5')
+    assert.equal(await version.innerText(), 'v5')
   } finally { await page.close() }
 })
 

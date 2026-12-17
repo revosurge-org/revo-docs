@@ -3,7 +3,13 @@ title: "Standard events"
 description: "Standard registration, consent, app lifecycle and financial event fields with S2S and Postback examples."
 ---
 
+<EventCatalog scope="standard" lang="en">
+
+<template #title>
+
 # Standard events
+
+</template>
 
 
 **Audience:** Engineers, technical integrators
@@ -18,7 +24,7 @@ S2S v3 and Partner Postback v2 share these event definitions. Every event also c
 
 Pick an event to preview its fields and copy an S2S JSON or cURL example.
 
-<EventCatalog scope="standard" lang="en" />
+</EventCatalog>
 
 ### Registration device collection {#registration-device}
 

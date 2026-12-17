@@ -3,7 +3,13 @@ title: "iGaming events"
 description: "iGaming player lifecycle, gaming and bonus events with field definitions and S2S and Postback examples."
 ---
 
+<EventCatalog scope="igaming" lang="en">
+
+<template #title>
+
 # iGaming events
+
+</template>
 
 
 **Audience:** Engineers, technical integrators for iGaming products
@@ -19,4 +25,4 @@ S2S v3 and Partner Postback v2 share these event definitions. Every event also c
 
 Pick an event to preview its fields and copy an S2S JSON or cURL example.
 
-<EventCatalog scope="igaming" lang="en" />
+</EventCatalog>
