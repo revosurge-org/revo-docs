@@ -264,7 +264,7 @@ test('reading window, sunset links, live refresh, rollback and stale or corrupt 
   const preset = data.presets[1]
   preset.activeReleaseVersion = 7
   preset.releases = ['sunset', 'deprecated', 'sunset', 'deprecated', 'deprecated', 'recommend', null].map((docsTag, i) =>
-    ({ releaseVersion: i + 1, docsTag, events: [event('order', { ['field_' + (i + 1)]: i + 1 })] }))
+    ({ releaseVersion: i + 1, docsTag, receivingEnabled: i >= 3, events: [event('order', { ['field_' + (i + 1)]: i + 1 })] }))
   const page = await browser.newPage()
   const state = await mockDocs(page, data)
   try {
@@ -320,6 +320,28 @@ test('reading window, sunset links, live refresh, rollback and stale or corrupt 
     await reload()
     assert.equal(await version.innerText(), 'v5')
   } finally { await page.close() }
+})
+
+test('only shows receiving releases in the reading window', async () => {
+  const data = fixture()
+  const preset = data.presets[1]
+  preset.activeReleaseVersion = 7
+  preset.releases = [
+    { releaseVersion: 7, docsTag: 'recommend', receivingEnabled: true, events: [event('order', { field_7: 7 })] },
+    { releaseVersion: 6, docsTag: 'deprecated', receivingEnabled: false, events: [event('order', { field_6: 6 })] },
+    { releaseVersion: 5, docsTag: null, receivingEnabled: true, events: [event('order', { field_5: 5 })] },
+    { releaseVersion: 4, docsTag: null, receivingEnabled: false, events: [event('order', { field_4: 4 })] },
+  ]
+  const page = await browser.newPage()
+  await mockDocs(page, data)
+  try {
+    await page.goto(origin + '/en/tracking/events/events-igaming')
+    const picker = page.locator('.catalog-header .version-picker')
+    await picker.locator('summary').press('Enter')
+    assert.deepEqual(await picker.locator('.version-option .version-number').allTextContents(), ['v7', 'v5'])
+  } finally {
+    await page.close()
+  }
 })
 
 for (const [locale, label] of Object.entries({ en: 'Also accepted', cn: '兼容写法', hk: '相容寫法' })) {

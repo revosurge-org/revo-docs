@@ -50,7 +50,7 @@ const examples = {
 export const fixture = () => ({
   revision: 1,
   presets: Object.entries(examples).map(([presetKey, events]) => ({
-    presetKey, activeReleaseVersion: 1, releases: [{ releaseVersion: 1, docsTag: 'recommend', events }],
+    presetKey, activeReleaseVersion: 1, releases: [{ releaseVersion: 1, docsTag: 'recommend', receivingEnabled: true, events }],
   })),
 })
 

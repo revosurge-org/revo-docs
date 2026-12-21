@@ -35,6 +35,7 @@ export interface EventDef {
 export interface Release {
   releaseVersion: number
   docsTag: 'recommend' | 'deprecated' | 'sunset' | null
+  receivingEnabled?: boolean | null
   events: EventDef[]
 }
 export interface Preset {
@@ -81,17 +82,19 @@ function validPreset(p: Preset) {
     && p.releases.some(r => r.releaseVersion === p.activeReleaseVersion)
     && p.releases.filter(r => r.docsTag === 'recommend').length <= 1
     && p.releases.every(r => positive(r.releaseVersion) && [null, 'recommend', 'deprecated', 'sunset'].includes(r.docsTag)
+      && (r.receivingEnabled === undefined || r.receivingEnabled === null || typeof r.receivingEnabled === 'boolean')
       && Array.isArray(r.events) && unique(r.events.map(e => e.name)) && r.events.every(validEvent))
 }
 
-// Old unlabelled installations open the active release. A sunset is a boundary, never an onboarding option.
+// Old unlabelled installations open the active release. Only receiving releases are selectable. A sunset is a boundary, never an onboarding option.
 export function readingWindow(preset: Preset) {
   const releases = [...preset.releases].sort((a, b) => b.releaseVersion - a.releaseVersion)
   const recommended = releases.find(r => r.docsTag === 'recommend')
   const top = recommended ?? releases.find(r => r.releaseVersion === preset.activeReleaseVersion && r.docsTag !== 'sunset')
   const sunset = releases.find(r => r.docsTag === 'sunset' && (!top || r.releaseVersion < top.releaseVersion))
   const options = releases.filter(r => top && r.releaseVersion <= top.releaseVersion
-    && r.releaseVersion > (sunset?.releaseVersion ?? 0) && (r === top || r.docsTag === 'deprecated'))
+    && r.releaseVersion > (sunset?.releaseVersion ?? 0)
+    && r.receivingEnabled === true)
   return { recommended, sunset, options }
 }
 
