@@ -187,6 +187,25 @@ SDK 提供的方法不止这些，但后台的 **Event Stream** 针对每个已�
 
 完整的方法列表与全部字段：[Web 追踪器 SDK 参考](/cn/tracking/web-tracker/reference)。
 
+### 追踪按钮或链接点击 {#track-a-click}
+
+在点击处理函数中调用一次 [`trackEnter`](/cn/tracking/web-tracker/reference#trackenter)。例如，未登录的访客点击**查看价格**时，用户 ID 传 `null`。
+
+```js
+tracker.trackEnter(null, { cta_id: 'home_pricing' });
+```
+
+### 跳转前等待上报 {#before-navigation}
+
+如果注册成功后需要跳转，请在处理注册成功的异步函数中，用以下代码替换上面的注册事件调用。每次成功注册只上报一次。
+
+```js
+await tracker.trackRegister(userId, data, { immediate: true });
+window.location.href = destination;
+```
+
+如果点击链接或提交表单会自动跳转，请在事件处理函数开头、第一次 `await` 之前调用 `event.preventDefault()`。如需检查上报结果，请参阅[上报选项](/cn/tracking/web-tracker/reference#delivery-options)。
+
 ### 如何选择用户 ID {#choosing-a-user-id}
 
 使用你自己系统中标识该账户的同一个 ID——即用户表的主键。
@@ -271,9 +290,7 @@ SDK 提供的方法不止这些，但后台的 **Event Stream** 针对每个已�
 :::
 
 ::: details page_view 能收到，但 register / deposit 收不到
-脚本和追踪器 ID 都没问题——是你的事件调用没有触发。在每个
-`tracker.trackXxx(...)` 调用旁加一行 `console.log`，确认它确实执行了。常见原因是
-在页面跳转已经开始后才调用追踪器。
+确认注册或充值成功后，事件处理函数确实执行了追踪调用。如果页面随即跳转，请参考[跳转前等待上报](#before-navigation)。
 :::
 
 ::: details 域名在后台中可见，但开关是关闭的

@@ -187,6 +187,25 @@ SDK 提供的方法不止這些，但後台的 **Event Stream** 針對每個已�
 
 完整的方法列表與全部欄位：[Web 追蹤器 SDK 參考](/hk/tracking/web-tracker/reference)。
 
+### 追蹤按鈕或連結點擊 {#track-a-click}
+
+在點擊處理函式中呼叫一次 [`trackEnter`](/hk/tracking/web-tracker/reference#trackenter)。例如，未登入的訪客點擊**查看價格**時，用戶 ID 請傳入 `null`。
+
+```js
+tracker.trackEnter(null, { cta_id: 'home_pricing' });
+```
+
+### 跳轉前等待上報 {#before-navigation}
+
+如果註冊成功後需要跳轉，請在處理註冊成功的非同步函式中，以下列程式碼取代上方的註冊事件呼叫。每次成功註冊只上報一次。
+
+```js
+await tracker.trackRegister(userId, data, { immediate: true });
+window.location.href = destination;
+```
+
+如果點擊連結或提交表單會自動跳轉，請在事件處理函式開頭、第一次 `await` 之前呼叫 `event.preventDefault()`。如需檢查上報結果，請參閱[上報選項](/hk/tracking/web-tracker/reference#delivery-options)。
+
 ### 如何選擇用戶 ID {#choosing-a-user-id}
 
 使用你自己系統中識別該帳戶的同一個 ID——即用戶表的主鍵。
@@ -271,9 +290,7 @@ SDK 提供的方法不止這些，但後台的 **Event Stream** 針對每個已�
 :::
 
 ::: details page_view 能收到，但 register / deposit 收不到
-腳本和追蹤器 ID 都沒問題——是你的事件呼叫沒有觸發。在每個
-`tracker.trackXxx(...)` 呼叫旁加一行 `console.log`，確認它確實執行了。常見原因是
-在頁面跳轉已經開始後才呼叫追蹤器。
+確認註冊或充值成功後，事件處理函式確實執行了追蹤呼叫。如果頁面隨即跳轉，請參閱[跳轉前等待上報](#before-navigation)。
 :::
 
 ::: details 網域在後台中可見，但開關是關閉的

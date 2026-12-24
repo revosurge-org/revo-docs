@@ -43,9 +43,25 @@ tracker.trackDeposit('user_123', {
 | network | string | 是 | 支付通道或链，如 `TRON`。 |
 | amount | number | 是 | 金额。 |
 
+### trackEnter
+
+用户点击按钮或链接时，调用此方法上报 `enter` 事件。以下示例记录已登录用户点击**开始免费试用**的操作。
+
+```js
+tracker.trackEnter('user_123', {
+  cta_id: 'start_trial',
+  cta_name: 'Start free trial',
+  destination: '/trial'
+});
+```
+
+请传入稳定的用户 ID。匿名访客请传 `null`，这会清除追踪器当前的用户 ID。
+
+事件数据中只有 `cta_id` 必填。请为每个按钮或链接分配固定的 ID。还可以传入按钮或链接的文字（`cta_name`）及目标路径（`destination`）。页面跳转由你的网站处理。
+
 ### trackEnterGame
 
-捕获用户开始核心体验(游戏或关键流程)时。
+玩家开始游戏时调用 `trackEnterGame`。上报 `enter_game` 事件时，用户 ID 和以下四个游戏字段均为必填项。
 
 ```js
 tracker.trackEnterGame('user_123', {
@@ -152,3 +168,18 @@ console.log('SDK Version:', version);
 ```
 
 返回：`string`
+
+## 上报选项 {#delivery-options}
+
+默认情况下，追踪器会在后台发送事件。如果需要等服务器响应后再跳转，请将 `{ immediate: true }` 作为**第三个参数**传入。没有事件数据时，第二个参数填 `{}`。
+
+```js
+const result = await tracker.trackLogin(userId, {}, { immediate: true });
+```
+
+SDK 没有设置超时时间，响应较慢时，页面跳转也会延迟。
+
+| 选项 | 效果 |
+| --- | --- |
+| 默认 | 浏览器在后台发送事件。`queued: true` 表示浏览器已将事件加入发送队列。 |
+| `immediate: true` | `await` 会等到收到响应或发生错误。`done: true` 表示服务器返回了成功响应。 |

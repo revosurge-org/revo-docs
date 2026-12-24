@@ -44,9 +44,25 @@ tracker.trackDeposit('user_123', {
 | network | string | Yes | Payment rail or chain, e.g., `TRON`. |
 | amount | number | Yes | Amount value. |
 
+### trackEnter
+
+Record an `enter` event when someone clicks a button or link. For example, a signed-in user clicks **Start free trial**.
+
+```js
+tracker.trackEnter('user_123', {
+  cta_id: 'start_trial',
+  cta_name: 'Start free trial',
+  destination: '/trial'
+});
+```
+
+Use a stable account ID or pass `null` for an anonymous visitor. Passing `null` clears the current user ID.
+
+Only `cta_id` is required in the event data. Give each button or link a stable ID. You can also include the label (`cta_name`) and the path it opens (`destination`). Your site handles navigation.
+
 ### trackEnterGame
 
-Capture when the user starts the core experience (game or key flow).
+Call `trackEnterGame` when a player starts a game. The `enter_game` event requires the user ID and all four game fields.
 
 ```js
 tracker.trackEnterGame('user_123', {
@@ -153,3 +169,18 @@ console.log('SDK Version:', version);
 ```
 
 Returns: `string`
+
+## Delivery options {#delivery-options}
+
+By default, the tracker sends events in the background. To wait for a response before redirecting, pass `{ immediate: true }` as the **third argument**. Use `{}` for the second argument if you have no event data.
+
+```js
+const result = await tracker.trackLogin(userId, {}, { immediate: true });
+```
+
+The SDK has no timeout, so a slow request can delay the redirect.
+
+| Option | What happens |
+| --- | --- |
+| Default | The browser sends the event in the background. `queued: true` means it accepted the event for sending. |
+| `immediate: true` | `await` waits for a response or an error. `done: true` means the server responded successfully. |

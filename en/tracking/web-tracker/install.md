@@ -63,6 +63,25 @@ At registration, call [`getClickid()`](/en/tracking/web-tracker/reference#getcli
 
 The basic browser events to consider are `page_view`, `register`, `login`, `deposit`, `enter_game` and `download_click`. Choose the ones required by your setup; a page view does not prove a conversion handler works. Full signatures are in the [SDK reference](/en/tracking/web-tracker/reference).
 
+### Track a button or link click {#track-a-click}
+
+Call [`trackEnter`](/en/tracking/web-tracker/reference#trackenter) once in the click handler. For example, when a visitor who has not signed in clicks **View pricing**, pass `null` for the user ID.
+
+```js
+tracker.trackEnter(null, { cta_id: 'home_pricing' });
+```
+
+### Wait before a redirect {#before-navigation}
+
+If your site redirects after a successful registration, replace the registration call above with this one in your async success handler. Call it once per completed registration.
+
+```js
+await tracker.trackRegister(userId, data, { immediate: true });
+window.location.href = destination;
+```
+
+If a link or form would navigate automatically, call `event.preventDefault()` at the start of its handler, before the first `await`. See [Delivery options](/en/tracking/web-tracker/reference#delivery-options) for how to check the result.
+
 <a id="step-5-verify-in-the-portal"></a>
 <a id="_5-1-watch-the-event-stream"></a>
 <a id="_5-2-check-tracker-status"></a>
@@ -101,7 +120,7 @@ The Test tab does not establish a supported SDK test-mode switch. Confirm the te
 | Symptom | First checks |
 | --- | --- |
 | No browser events | Script request, initialization order, exact Tracker ID and registered destination |
-| page_view arrives but register does not | Register handler executes on success and before redirect |
+| page_view arrives but register does not | Check that the handler runs after successful registration and [before navigation](#before-navigation). |
 | Event arrives under another Product | Copied Tracker ID and deployed configuration |
 | Duplicate events | Handler registered twice, route reinitialization or retry behavior |
 | Browser data and server conversions do not join | Same player ID and preserved click identity |
