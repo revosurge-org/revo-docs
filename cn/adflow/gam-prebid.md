@@ -5,6 +5,8 @@ description: 将 RevoSurge S2S 出价传给 GAM，并配置五种广告格式的
 
 # Prebid.js + GAM
 
+> 每个 `placementId` 都须在当前账户下启用并匹配登记来源，否则整次竞价请求会被拒绝。Web / GAM 请传顶层页面的 `site.page`，缺省时使用 `site.domain`。不要填 GAM iframe 地址或引荐域。匹配时忽略 www 前缀，其他子域需单独登记。
+
 在网站已有 Prebid.js 竞价流程时，使用 Google Publisher Tag（GPT）将 RevoSurge S2S 的竞价结果传给 Google Ad Manager（GAM）。GAM 根据库存和价格桶选择订单项，再返回用于渲染或确认本次获胜的素材。
 
 ## 网站接入

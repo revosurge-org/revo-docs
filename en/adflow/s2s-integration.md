@@ -1,5 +1,7 @@
 # Connect AdFlow S2S through Prebid.js {#s2s-integration}
 
+> Each `placementId` must be active under this account and match its registered source. A mismatch rejects the entire auction request. For Web and GAM, send the top-level URL in `site.page`. If absent, PBS uses `site.domain`. Avoid iframe and referral URLs. The www prefix is ignored. Register other subdomains separately.
+
 If your website already runs auctions through Prebid.js, follow this guide to configure server-side bidding with AdFlow. The Banner example shows how the account, placement, and request map to one another.
 
 ## Before you start {#quick-start}

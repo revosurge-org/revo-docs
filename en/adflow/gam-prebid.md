@@ -5,6 +5,8 @@ description: Pass RevoSurge S2S bids to GAM and configure creatives for five ad 
 
 # Prebid.js + GAM
 
+> Each `placementId` must be active under this account and match its registered source. A mismatch rejects the entire auction request. For Web and GAM, send the top-level URL in `site.page`. If absent, PBS uses `site.domain`. Avoid iframe and referral URLs. The www prefix is ignored. Register other subdomains separately.
+
 Use this integration when your website already runs a Prebid.js auction. Google Publisher Tag (GPT) passes the RevoSurge S2S bid to Google Ad Manager (GAM). GAM selects a line item using inventory and price bucket targeting and returns a creative to render the ad or confirm the winning bid.
 
 ## Website setup

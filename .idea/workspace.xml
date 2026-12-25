@@ -4,20 +4,8 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="6a829be8-3f93-471f-b6a3-64cdb759d89e" name="Changes" comment="docs(adflow): expand Prebid Mobile SDK guides and add in-app auction debugger&#10;&#10;- Document mobile app integration, supported ad formats, and QA workflows&#10;- Add an interactive auction tester and link the new guides across all three locales&#10;&#10;- Split the publisher integration guide into an overview and four standalone guides.&#10;- Add Prebid.js + GAM and GAM + adflow.js guides covering five ad formats.&#10;- Update the overview and collapsible sidebar across English, Simplified Chinese, and Traditional Chinese.&#10;- Use placeholders in examples and omit screenshots containing private account details.">
+    <list default="true" id="6a829be8-3f93-471f-b6a3-64cdb759d89e" name="Changes" comment="docs(adflow): expand Prebid tma SDK guides and add in-app auction debugger&#10;&#10;- Document mobile app integration, supported ad formats, and QA workflows&#10;- Add an interactive auction tester and link the new guides across all three locales&#10;&#10;- Split the publisher integration guide into an overview and four standalone guides.&#10;- Add Prebid.js + GAM and GAM + adflow.js guides covering five ad formats.&#10;- Update the overview and collapsible sidebar across English, Simplified Chinese, and Traditional Chinese.&#10;- Use placeholders in examples and omit screenshots containing private account details.">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.vitepress/config/cn.ts" beforeDir="false" afterPath="$PROJECT_DIR$/.vitepress/config/cn.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.vitepress/config/en.ts" beforeDir="false" afterPath="$PROJECT_DIR$/.vitepress/config/en.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.vitepress/config/hk.ts" beforeDir="false" afterPath="$PROJECT_DIR$/.vitepress/config/hk.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/cn/adflow/app-guide/AdFlowMobileGuide.vue" beforeDir="false" afterPath="$PROJECT_DIR$/cn/adflow/app-guide/AdFlowMobileGuide.vue" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/cn/adflow/app-guide/content.mjs" beforeDir="false" afterPath="$PROJECT_DIR$/cn/adflow/app-guide/content.mjs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/cn/adflow/mobile-app-qa.md" beforeDir="false" afterPath="$PROJECT_DIR$/cn/adflow/mobile-app-qa.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/en/adflow/app-guide/AdFlowMobileGuide.vue" beforeDir="false" afterPath="$PROJECT_DIR$/en/adflow/app-guide/AdFlowMobileGuide.vue" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/en/adflow/app-guide/content.mjs" beforeDir="false" afterPath="$PROJECT_DIR$/en/adflow/app-guide/content.mjs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/en/adflow/mobile-app-qa.md" beforeDir="false" afterPath="$PROJECT_DIR$/en/adflow/mobile-app-qa.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/hk/adflow/app-guide/AdFlowMobileGuide.vue" beforeDir="false" afterPath="$PROJECT_DIR$/hk/adflow/app-guide/AdFlowMobileGuide.vue" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/hk/adflow/app-guide/content.mjs" beforeDir="false" afterPath="$PROJECT_DIR$/hk/adflow/app-guide/content.mjs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/hk/adflow/mobile-app-qa.md" beforeDir="false" afterPath="$PROJECT_DIR$/hk/adflow/mobile-app-qa.md" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -25,7 +13,7 @@
     <option name="LAST_RESOLUTION" value="IGNORE" />
   </component>
   <component name="EmbeddingIndexingInfo">
-    <option name="cachedIndexableFilesCount" value="1827" />
+    <option name="cachedIndexableFilesCount" value="1843" />
   </component>
   <component name="Git.Settings">
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
@@ -52,23 +40,23 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.0" />
-      <entry key="MS500" value="1.0" />
-      <entry key="S2" value="1.0000000000235454" />
-      <entry key="S5" value="1.0000799305174506" />
-      <entry key="S10" value="1.0126911039915765" />
-      <entry key="S30" value="1.6244353742040913" />
-      <entry key="S60" value="3.778204166832424" />
-      <entry key="M2" value="9.165880285502379" />
-      <entry key="M5" value="19.681291403369002" />
-      <entry key="M10" value="26.465721495906013" />
-      <entry key="M15" value="29.398100153503858" />
-      <entry key="M30" value="32.83252574015466" />
-      <entry key="H1" value="34.80310235825409" />
-      <entry key="H2" value="35.86963408673058" />
-      <entry key="H4" value="36.426306507066236" />
-      <entry key="D1" value="36.903153076947106" />
-      <entry key="W1" value="36.986133896015076" />
+      <entry key="MS100" value="1.6973718331752026" />
+      <entry key="MS500" value="1.9304496577030155" />
+      <entry key="S2" value="1.9821395952633933" />
+      <entry key="S5" value="1.9928184625914462" />
+      <entry key="S10" value="1.997544530969134" />
+      <entry key="S30" value="2.167901976027146" />
+      <entry key="S60" value="3.2184156801361627" />
+      <entry key="M2" value="7.206083875424986" />
+      <entry key="M5" value="17.69622011533837" />
+      <entry key="M10" value="25.634969197195662" />
+      <entry key="M15" value="29.26257655476103" />
+      <entry key="M30" value="33.617545618631866" />
+      <entry key="H1" value="36.15308187236687" />
+      <entry key="H2" value="37.53308534935322" />
+      <entry key="H4" value="38.255017957060254" />
+      <entry key="D1" value="38.87417444732344" />
+      <entry key="W1" value="38.98198338612537" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
@@ -90,23 +78,23 @@
       <entry key="W1" value="0.0" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.9592641193252643" />
-      <entry key="MS500" value="0.9917167307382933" />
-      <entry key="S2" value="0.9979227190224702" />
-      <entry key="S5" value="0.9992482687922319" />
-      <entry key="S10" value="1.012253980297768" />
-      <entry key="S30" value="1.623534898913863" />
-      <entry key="S60" value="3.7761945776886376" />
-      <entry key="M2" value="9.163464887251756" />
-      <entry key="M5" value="19.67955915627336" />
-      <entry key="M10" value="26.464640872700794" />
-      <entry key="M15" value="29.397313281779624" />
-      <entry key="M30" value="32.832087451775294" />
-      <entry key="H1" value="34.80286811518596" />
-      <entry key="H2" value="35.869512450345" />
-      <entry key="H4" value="36.426244444738614" />
-      <entry key="D1" value="36.90314254933601" />
-      <entry key="W1" value="36.9861323874129" />
+      <entry key="MS100" value="0.6973718331752027" />
+      <entry key="MS500" value="0.9304496577030154" />
+      <entry key="S2" value="0.9821395952633951" />
+      <entry key="S5" value="0.992819734123857" />
+      <entry key="S10" value="0.9986721295056674" />
+      <entry key="S30" value="1.271907613649439" />
+      <entry key="S60" value="2.5404116474783556" />
+      <entry key="M2" value="6.77272979933467" />
+      <entry key="M5" value="17.49236453455741" />
+      <entry key="M10" value="25.527047227666735" />
+      <entry key="M15" value="29.18920665255947" />
+      <entry key="M30" value="33.58011877797996" />
+      <entry key="H1" value="36.13417520732112" />
+      <entry key="H2" value="37.52358244092706" />
+      <entry key="H4" value="38.250253924289" />
+      <entry key="D1" value="38.873378677667574" />
+      <entry key="W1" value="38.981869661306064" />
     </decayedShown>
   </component>
   <component name="NoctuleProjectWorkspaceSettings">
@@ -197,6 +185,8 @@
   <component name="VcsManagerConfiguration">
     <MESSAGE value="docs(adflow): restructure integration guides and add GAM setup docs&#10;&#10;- Split the publisher integration guide into an overview and four standalone guides.&#10;- Add Prebid.js + GAM and GAM + adflow.js guides covering five ad formats.&#10;- Update the overview and collapsible sidebar across English, Simplified Chinese, and Traditional Chinese.&#10;- Use placeholders in examples and omit screenshots containing private account details." />
     <MESSAGE value="docs(adflow): expand Prebid Mobile SDK guides and add in-app auction debugger&#10;&#10;- Document mobile app integration, supported ad formats, and QA workflows&#10;- Add an interactive auction tester and link the new guides across all three locales&#10;&#10;- Split the publisher integration guide into an overview and four standalone guides.&#10;- Add Prebid.js + GAM and GAM + adflow.js guides covering five ad formats.&#10;- Update the overview and collapsible sidebar across English, Simplified Chinese, and Traditional Chinese.&#10;- Use placeholders in examples and omit screenshots containing private account details." />
-    <option name="LAST_COMMIT_MESSAGE" value="docs(adflow): expand Prebid Mobile SDK guides and add in-app auction debugger&#10;&#10;- Document mobile app integration, supported ad formats, and QA workflows&#10;- Add an interactive auction tester and link the new guides across all three locales&#10;&#10;- Split the publisher integration guide into an overview and four standalone guides.&#10;- Add Prebid.js + GAM and GAM + adflow.js guides covering five ad formats.&#10;- Update the overview and collapsible sidebar across English, Simplified Chinese, and Traditional Chinese.&#10;- Use placeholders in examples and omit screenshots containing private account details." />
+    <MESSAGE value="docs(adflow): expand Prebid admob SDK guides and add in-app auction debugger&#10;&#10;- Document mobile app integration, supported ad formats, and QA workflows&#10;- Add an interactive auction tester and link the new guides across all three locales&#10;&#10;- Split the publisher integration guide into an overview and four standalone guides.&#10;- Add Prebid.js + GAM and GAM + adflow.js guides covering five ad formats.&#10;- Update the overview and collapsible sidebar across English, Simplified Chinese, and Traditional Chinese.&#10;- Use placeholders in examples and omit screenshots containing private account details." />
+    <MESSAGE value="docs(adflow): expand Prebid tma SDK guides and add in-app auction debugger&#10;&#10;- Document mobile app integration, supported ad formats, and QA workflows&#10;- Add an interactive auction tester and link the new guides across all three locales&#10;&#10;- Split the publisher integration guide into an overview and four standalone guides.&#10;- Add Prebid.js + GAM and GAM + adflow.js guides covering five ad formats.&#10;- Update the overview and collapsible sidebar across English, Simplified Chinese, and Traditional Chinese.&#10;- Use placeholders in examples and omit screenshots containing private account details." />
+    <option name="LAST_COMMIT_MESSAGE" value="docs(adflow): expand Prebid tma SDK guides and add in-app auction debugger&#10;&#10;- Document mobile app integration, supported ad formats, and QA workflows&#10;- Add an interactive auction tester and link the new guides across all three locales&#10;&#10;- Split the publisher integration guide into an overview and four standalone guides.&#10;- Add Prebid.js + GAM and GAM + adflow.js guides covering five ad formats.&#10;- Update the overview and collapsible sidebar across English, Simplified Chinese, and Traditional Chinese.&#10;- Use placeholders in examples and omit screenshots containing private account details." />
   </component>
 </project>

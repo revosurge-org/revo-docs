@@ -9,6 +9,8 @@ import AdFlowMobileGuide from './app-guide/AdFlowMobileGuide.vue'
 
 # AdFlow App integration {#prebid-mobile-sdk}
 
+> Each `placementId` must be active under this account and match its registered source. A mismatch rejects the entire auction request. For apps including AdMob, match `app.domain` or `app.bundle` to the registered domain. If sending only a bundle, register it as the domain. Use the AdFlow placement ID here, not the AdMob ad unit ID.
+
 Integrate AdFlow into an Android or iOS app. Choose the ad technology your app uses, then select a format to see how to install the SDK, request ads, and render them.
 
 <AdFlowMobileGuide faq-url="./mobile-app-qa">

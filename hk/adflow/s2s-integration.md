@@ -1,5 +1,7 @@
 # 網站透過 Prebid.js 接入 AdFlow S2S {#s2s-integration}
 
+> 每個 `placementId` 都須在目前帳戶下啟用並符合登記來源，否則整次競價請求會被拒絕。Web / GAM 請傳頂層頁面的 `site.page`，缺省時使用 `site.domain`。請勿填寫 GAM iframe 網址或引薦域。比對時忽略 www 前綴，其他子域需單獨登記。
+
 如果你的網站已使用 Prebid.js 進行競價，可以依照本文設定 AdFlow 的伺服器端競價。本頁以 Banner 廣告單元為例，說明帳號、廣告版位和請求的對應關係。
 
 ## 開始前 {#quick-start}

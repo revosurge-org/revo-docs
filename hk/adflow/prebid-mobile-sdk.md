@@ -9,6 +9,8 @@ import AdFlowMobileGuide from './app-guide/AdFlowMobileGuide.vue'
 
 # AdFlow App 接入 {#prebid-mobile-sdk}
 
+> 每個 `placementId` 都須在目前帳戶下啟用並符合登記來源，否則整次競價請求會被拒絕。App / AdMob 請確保 `app.domain` 或 `app.bundle` 與版位登記域相符。僅傳送套件名稱時，需將其登記為域名。請勿用 AdMob 廣告單元 ID 取代 AdFlow 版位 ID。
+
 在 Android 或 iOS App 中接入 AdFlow。先選 App 已使用的廣告技術，再按廣告格式查看安裝、請求與渲染。
 
 <AdFlowMobileGuide faq-url="./mobile-app-qa">
