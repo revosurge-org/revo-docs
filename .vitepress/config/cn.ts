@@ -112,6 +112,7 @@ export const cn: DefaultTheme.Config = {
           collapsed: true,
           items: [
             { text: '网站直接安装 AdFlow JS Tag', link: '/cn/adflow/adflow-sdk' },
+            { text: 'Revolink 单链接接入', link: '/cn/adflow/revolink' },
             { text: '自有 GAM + Prebid.js', link: '/cn/adflow/gam-prebid' },
             { text: '自有 GAM + AdFlow JS Tag（无 Prebid.js）', link: '/cn/adflow/gam-adflow-sdk' },
             { text: '网站通过 Prebid.js 接入 AdFlow S2S', link: '/cn/adflow/s2s-integration' },
@@ -134,6 +135,7 @@ export const cn: DefaultTheme.Config = {
           items: [
             { text: '安装检查失败', link: '/cn/adflow/install-check-qa' },
             { text: '有请求，但没有广告展示', link: '/cn/adflow/no-ad-display' },
+            { text: 'Revolink 常见问题与错误码', link: '/cn/adflow/revolink-qa' },
             { text: '报表没数据或数据对不上', link: '/cn/adflow/report-data-issues' },
             { text: 'Telegram Mini App 常见问答', link: '/cn/adflow/tma-qa' },
             { text: '移动端 App 常见问答', link: '/cn/adflow/mobile-app-qa' }

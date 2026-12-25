@@ -9,6 +9,7 @@
 | 指南 | 使用情境 |
 | --- | --- |
 | [網站直接安裝 AdFlow JS Tag](./adflow-sdk) | 可直接修改網頁時，在頁面安裝 AdFlow 提供的程式碼。 |
+| <span id="revolink">[Revolink 單一網址接入](./revolink)</span> | 在按鈕、文字、圖片或開窗工具填入一個網址，並允許重新導向至不同的到達網頁。 |
 | [網站透過 Prebid.js 接入 AdFlow S2S](./s2s-integration) | 在現有的 Prebid.js 初始化流程中設定 AdFlow 伺服器端競價。 |
 
 </div>
@@ -36,4 +37,4 @@
 
 </div>
 
-完成設定後，在實際頁面核對請求、廣告顯示和報表。 [3. 驗證接入與上線](./verify-and-launch)。
+使用版位時，請按[驗證接入與上線](./verify-and-launch)核對請求、顯示及報表。

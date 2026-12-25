@@ -15,6 +15,14 @@
 <td><a href="./install-check-qa">安装检查失败</a></td>
 </tr>
 <tr>
+<td>广告位有请求，出价和曝光都为零</td>
+<td><a href="./no-ad-display#no-bid">为什么没有出价</a></td>
+</tr>
+<tr>
+<td>Revolink 跳到了安全页，或没有打开新窗口</td>
+<td><a href="./revolink-qa">Revolink 常见问题与错误码</a></td>
+</tr>
+<tr>
 <td>页面已经发出请求，版位还是空白</td>
 <td><a href="./no-ad-display">有请求，但没有广告展示</a></td>
 </tr>

@@ -9,6 +9,7 @@ Choose a guide for your platform. For websites, check whether you use Google Ad 
 | Guide | When to use it |
 | --- | --- |
 | [Install the AdFlow JS Tag directly](./adflow-sdk) | Install the AdFlow code directly if you can edit the page. |
+| <span id="revolink">[Add a Revolink URL](./revolink)</span> | Add one URL to a button, text link, image or popup tool that allows redirects to different landing pages. |
 | [Connect AdFlow S2S through Prebid.js](./s2s-integration) | Configure AdFlow server-side bidding in your existing Prebid.js initialization. |
 
 </div>
@@ -36,4 +37,4 @@ Use the TMA SDK for Banner ads. To check Native support in the Telegram WebView,
 
 </div>
 
-Once set up, check requests, rendering, and reporting on the live page. See [3. Verify and launch](./verify-and-launch).
+For placements, follow [Verify and launch](./verify-and-launch) to check requests, rendering and reports.

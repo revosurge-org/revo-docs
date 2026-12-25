@@ -9,6 +9,8 @@ description: 排查 AdFlow 安装检查未收到请求的问题，核对页面�
 <div class="tip custom-block">
 <p class="custom-block-title">什么算安装检查通过？</p>
 <p>目标网站上的广告位发出的真实 Bid Request 到达 Prebid Server，即视为安装检查通过。没有广告返回、<code>NO_BID</code>、竞价过滤或暂未展示，是后续竞价与展示问题，不等于代码没有安装成功。</p></div>
+<p>安装检查已经通过，出价和曝光仍为零？请先看<a href="./no-ad-display#no-bid">为什么只有请求，没有出价和曝光</a>。如果你使用的是单个 URL，请改用 <a href="./revolink-qa#verify">Revolink 跳转排查</a>，无需执行广告位安装检查。</p>
+
 <h2 id="publish">1. 确认代码已发布，并打开目标页面 </h2>
 <p>只点击网站后台的「保存」或「发布」，不会保证已经打开的网页自动刷新。请打开或刷新已发布的、安装该广告位的正式页面。如果站点有缓存或 CDN，请确认它已提供最新页面代码。预览页、测试环境与正式页可能不同。</p>
 <h2 id="codes">2. 核对两段代码与广告位 </h2>

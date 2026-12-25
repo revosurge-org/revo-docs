@@ -15,6 +15,7 @@ title: View placement data and reports
 <li>Run the query and check the report generation time shown on the page.</li>
 <li>Review total requests, total bids, average bid rate, impressions, clicks, earnings, and eCPM for the selected range. The bid rate tooltip explains the calculation and how missing values are shown.</li>
 </ol>
+<p>Requests but zero bids and impressions? <a href="./no-ad-display#no-bid">Check why the placement received no bid</a> before changing the tag.</p>
 <h2 id="trends-and-breakdowns">Review trends and breakdowns</h2>
 <p>In Performance Trends, select request volume, bid volume, or bid rate as the primary or secondary metric to view daily changes. Use the breakdown table below to review details by date, placement, or other dimensions. To check a chart value, use the same filters and find the corresponding day in the Date breakdown.</p>
 <h2 id="done">How to tell you’re done</h2>

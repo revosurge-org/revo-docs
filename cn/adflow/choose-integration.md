@@ -16,6 +16,10 @@
 <td>可以直接编辑网页，想安装一段 AdFlow 代码</td>
 <td><a href="./adflow-sdk">网站直接安装 AdFlow JS Tag</a></td>
 </tr>
+<tr id="revolink">
+<td>在按钮、文字、图片或开窗工具中填入一个网址，支持跳转到不同的落地页</td>
+<td><a href="./revolink">Revolink 单链接接入</a></td>
+</tr>
 <tr>
 <td>需要用 Prebid.js 自行配置 AdFlow S2S 竞价</td>
 <td><a href="./s2s-integration">网站通过 Prebid.js 接入 AdFlow S2S</a></td>
@@ -56,4 +60,4 @@
 </tbody>
 </table></div>
 
-配置后按<a href="./verify-and-launch">验证接入与上线</a>逐项确认请求、展示和数据。
+使用广告位时，请按<a href="./verify-and-launch">验证接入与上线</a>核对请求、展示和报表。

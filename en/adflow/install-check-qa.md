@@ -11,6 +11,8 @@ The installation check did not find a matching request for your placement? Follo
 A real Bid Request from the placement on the target website reaches Prebid Server. No ad returned, `NO_BID`, auction filtering, or an ad that has not rendered are bidding or display issues; they do not mean the code was installed incorrectly.
 :::
 
+If the check passed but bids and impressions are zero, [check the auction result](./no-ad-display#no-bid). For a single URL, use [Revolink redirect checks](./revolink-qa#verify) instead of the placement check.
+
 ## 1. Publish the code and open the target page {#publish}
 
 Clicking **Save** or **Publish** in your website editor does not guarantee that an already-open page refreshes automatically. Open or refresh the published page containing the placement. If your site uses a cache or CDN, confirm that it serves the latest page code. A preview or test page may differ from the public page.

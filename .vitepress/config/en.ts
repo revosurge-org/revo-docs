@@ -112,6 +112,7 @@ export const en: DefaultTheme.Config = {
           collapsed: true,
           items: [
             { text: 'Install the AdFlow JS Tag directly', link: '/en/adflow/adflow-sdk' },
+            { text: 'Add a Revolink URL', link: '/en/adflow/revolink' },
             { text: 'Your own GAM + Prebid.js', link: '/en/adflow/gam-prebid' },
             { text: 'Your own GAM + AdFlow JS Tag (without Prebid.js)', link: '/en/adflow/gam-adflow-sdk' },
             { text: 'Connect AdFlow S2S through Prebid.js', link: '/en/adflow/s2s-integration' },
@@ -134,6 +135,7 @@ export const en: DefaultTheme.Config = {
           items: [
             { text: 'Installation check failed', link: '/en/adflow/install-check-qa' },
             { text: 'Requests are sent but no ad appears', link: '/en/adflow/no-ad-display' },
+            { text: 'Revolink FAQ and error codes', link: '/en/adflow/revolink-qa' },
             { text: 'Report data is missing or mismatched', link: '/en/adflow/report-data-issues' },
             { text: 'Telegram Mini App FAQ', link: '/en/adflow/tma-qa' },
             { text: 'Mobile App FAQ', link: '/en/adflow/mobile-app-qa' }
